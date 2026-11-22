@@ -123,12 +123,6 @@ main() {
     link_file "$DOTFILES_DIR/foot/foot.ini" "$HOME/.config/foot/foot.ini"
   fi
 
-  # 5. Starship Prompt
-  if [ -f "$DOTFILES_DIR/starship/starship.toml" ]; then
-    log_info "Configuring Starship Prompt..."
-    link_file "$DOTFILES_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
-  fi
-
   # 6. Tmux & Psql
   if [ -f "$DOTFILES_DIR/tmux/.tmux.conf" ]; then
     log_info "Configuring Tmux..."
