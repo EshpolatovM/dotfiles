@@ -205,7 +205,7 @@ vim.api.nvim_create_autocmd("FileType", {
       if vim.fn.filereadable("Makefile") == 1 or vim.fn.filereadable("makefile") == 1 then
         cmd = "make && ./%<"
       else
-        cmd = string.format("%s -Wall \"%%\" -o \"%%<\" && \"./%%<\"", compiler)
+        cmd = string.format("%s -Wall -Wextra -g -fsanitize=address,undefined \"%%\" -o \"%%<\" && \"./%%<\"", compiler)
       end
 
       -- Pastki qismda 12 qatorli interaktiv terminal ochish
