@@ -108,9 +108,6 @@ main() {
   if [ -f "$DOTFILES_DIR/sway/wallpaper.png" ]; then
     link_file "$DOTFILES_DIR/sway/wallpaper.png" "$HOME/.config/sway/wallpaper.png"
   fi
-  if [ -f "$DOTFILES_DIR/gromit-mpx/gromit-mpx.cfg" ]; then
-    link_file "$DOTFILES_DIR/gromit-mpx/gromit-mpx.cfg" "$HOME/.config/gromit-mpx.cfg"
-  fi
   if [ -f "$DOTFILES_DIR/wayscriber/config.toml" ]; then
     mkdir -p "$HOME/.config/wayscriber"
     link_file "$DOTFILES_DIR/wayscriber/config.toml" "$HOME/.config/wayscriber/config.toml"

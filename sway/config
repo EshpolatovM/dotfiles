@@ -25,31 +25,9 @@ set $right l
 set $term foot
 # Your preferred application launcher
 set $menu wmenu-run
-# Screen annotation (Gromit-MPX & SwayAnnotate Floating Toolbar)
-# Autostart daemon
-exec gromit-mpx
-
-# Keybindings for annotation control
-bindsym $mod+F9 exec gromit-mpx --toggle
-bindsym $mod+Shift+F9 exec gromit-mpx --clear
-bindsym $mod+F8 exec gromit-mpx --undo
-bindsym $mod+Shift+F8 exec gromit-mpx --redo
-bindsym $mod+Ctrl+F9 exec gromit-mpx --visibility
-
-# Lightshot / Epic Pen Style Visual Floating Toolbar (Toggle via Super+grave or Alt+a)
-bindsym $mod+grave exec sway-annotate
-bindsym Mod1+a exec sway-annotate
-
 # Screen Recording (wf-recorder)
 bindsym $mod+Shift+v exec ~/.local/bin/wf-record-start
 bindsym $mod+Shift+x exec ~/.local/bin/wf-record-stop
-
-
-
-
-# Gromit-MPX window rules (Prevent tiling/stealing focus)
-for_window [app_id="^Gromit-mpx$" title="^Gromit-MPX"] floating enable, border none, sticky enable
-for_window [class="^Gromit-mpx$" title="^Gromit-MPX"] floating enable, border none, sticky enable
 
 ### Output configuration
 #
