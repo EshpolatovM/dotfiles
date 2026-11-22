@@ -154,8 +154,18 @@ vim.api.nvim_create_user_command("Format", function()
   })
 end, { desc = "Manual format current buffer (conform)" })
 
--- Quick Node.js Runner Keymap
-vim.keymap.set("n", "<leader>r", ":w<CR>:!node %<CR>", { noremap = true, silent = false, desc = "Save and run file with node" })
+-- Quick Node.js Runner Keymap (Buffer-local for JS/TS)
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "javascript", "typescript" },
+  callback = function(ev)
+    vim.keymap.set("n", "<leader>r", ":w<CR>:!node %<CR>", {
+      buffer = ev.buf,
+      noremap = true,
+      silent = false,
+      desc = "Save and run file with node",
+    })
+  end,
+})
 
 -- Diagnostics & LSP Global Keymaps
 vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP: Code action" })
@@ -265,6 +275,8 @@ end, { nargs = "?", complete = "file", desc = "Start GDB debugger on executable"
 pcall(vim.cmd.colorscheme, "onedark_vivid")
 
 -- Live Server integration (:GoLive, :GoLiveStop)
-pcall(function()
-  require("live_server").setup()
-end)
+if vim.g.web_dev ~= false then
+  pcall(function()
+    require("live_server").setup()
+  end)
+end

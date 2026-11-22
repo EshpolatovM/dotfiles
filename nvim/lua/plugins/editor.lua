@@ -54,54 +54,29 @@ return {
     end,
   },
 
-  -- Auto-closing HTML/JSX/TSX tags
-  {
-    "windwp/nvim-ts-autotag",
-    event = { "BufReadPre", "BufNewFile" },
-    config = function()
-      require("nvim-ts-autotag").setup({
-        opts = {
-          enable_close = true,
-          enable_rename = true,
-          enable_close_on_slash = true,
-        },
-      })
-    end,
-  },
-
   -- Formatting on Save & Manual (conform.nvim)
   {
     "stevearc/conform.nvim",
     event = { "BufReadPre", "BufNewFile" },
     cmd = { "ConformInfo" },
-    config = function()
-      require("conform").setup({
-        formatters_by_ft = {
-          javascript = { "prettierd", "prettier", stop_after_first = true },
-          typescript = { "prettierd", "prettier", stop_after_first = true },
-          javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-          typescriptreact = { "prettierd", "prettier", stop_after_first = true },
-          json = { "prettierd", "prettier", stop_after_first = true },
-          jsonc = { "prettierd", "prettier", stop_after_first = true },
-          css = { "prettierd", "prettier", stop_after_first = true },
-          scss = { "prettierd", "prettier", stop_after_first = true },
-          html = { "prettierd", "prettier", stop_after_first = true },
-          markdown = { "prettierd", "prettier", stop_after_first = true },
-          yaml = { "prettierd", "prettier", stop_after_first = true },
-          c = { "clang-format" },
-          cpp = { "clang-format" },
-        },
-        format_on_save = function(bufnr)
-          local ft = vim.bo[bufnr].filetype
-          if ft == "c" or ft == "cpp" then
-            return nil
-          end
-          return {
-            timeout_ms = 1000,
-            lsp_format = "fallback",
-          }
-        end,
-      })
+    opts = {
+      formatters_by_ft = {
+        c = { "clang-format" },
+        cpp = { "clang-format" },
+      },
+      format_on_save = function(bufnr)
+        local ft = vim.bo[bufnr].filetype
+        if ft == "c" or ft == "cpp" then
+          return nil
+        end
+        return {
+          timeout_ms = 1000,
+          lsp_format = "fallback",
+        }
+      end,
+    },
+    config = function(_, opts)
+      require("conform").setup(opts)
     end,
   },
 

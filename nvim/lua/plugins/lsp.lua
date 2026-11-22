@@ -10,8 +10,11 @@ return {
       "L3MON4D3/LuaSnip",
       "rafamadriz/friendly-snippets",
     },
-    config = function()
-      local servers = { "ts_ls", "tailwindcss", "html", "cssls", "clangd" }
+    opts = {
+      servers = { "clangd" },
+    },
+    config = function(_, opts)
+      local servers = (opts and opts.servers) or { "clangd" }
 
       require("mason").setup()
       require("mason-lspconfig").setup({
