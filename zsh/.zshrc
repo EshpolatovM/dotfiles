@@ -11,11 +11,14 @@ fi
 # ==============================================================================
 export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:$HOME/.opencode/bin:$HOME/go/bin:$HOME/.cargo/bin:$PATH"
 export LANG="${LANG:-en_US.UTF-8}"
-export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 
 # Preferred editor
-if command -v vi >/dev/null 2>&1; then
+if command -v nvim >/dev/null 2>&1; then
+  export EDITOR="nvim"
+  export VISUAL="nvim"
+elif command -v vi >/dev/null 2>&1; then
   export EDITOR="vi"
+  export VISUAL="vi"
 fi
 
 # ==============================================================================
@@ -193,6 +196,7 @@ alias -- -="cd -"
 alias d="yazi"
 alias lg="lazygit"
 alias dev="cd ~/developer"
+alias spotify="flatpak run com.spotify.Client"
 
 # Git aliases
 alias g="git"
@@ -294,4 +298,3 @@ fi
 # ==============================================================================
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-alias spotify="flatpak run com.spotify.Client"
