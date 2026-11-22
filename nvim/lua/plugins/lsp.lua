@@ -73,13 +73,6 @@ return {
       end
 
       cmp.setup({
-        enabled = function()
-          local ft = vim.bo.filetype
-          if ft == "c" or ft == "cpp" then
-            return false
-          end
-          return true
-        end,
         snippet = {
           expand = function(args)
             if has_luasnip then
@@ -111,10 +104,6 @@ return {
           { name = "nvim_lsp" },
           { name = "luasnip" },
         }),
-      })
-
-      cmp.setup.filetype({ "c", "cpp" }, {
-        enabled = false,
       })
 
       -- Buffer-local LSP Keymaps & Semantic Tokens

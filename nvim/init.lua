@@ -18,7 +18,7 @@ vim.opt.backup = false
 vim.opt.undofile = true
 vim.opt.scrolloff = 8
 vim.opt.signcolumn = "yes"
-vim.opt.updatetime = 50
+vim.opt.updatetime = 250
 
 -- Minimal UI & UX conveniences
 vim.opt.showmode = false
@@ -81,11 +81,6 @@ for _, mode in ipairs({ "n", "v" }) do
   vim.keymap.set(mode, "<BS>", "<nop>", { noremap = true, silent = true })
 end
 
--- Telescope Keybindings
-vim.keymap.set("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find files" })
-vim.keymap.set("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { desc = "Live grep" })
-vim.keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<cr>", { desc = "Buffers" })
-vim.keymap.set("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", { desc = "Help tags" })
 
 -- File Explorer (Oil)
 vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
@@ -167,15 +162,22 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Diagnostics & LSP Global Keymaps
-vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP: Code action" })
-vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { desc = "Diagnostic: Open float" })
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Diagnostic: Prev error/warning" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Diagnostic: Next error/warning" })
-vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "LSP: Definition" })
-vim.keymap.set("n", "gr", vim.lsp.buf.references, { desc = "LSP: References" })
-vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "LSP: Hover" })
-vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "LSP: Rename" })
+-- Diagnostic navigation keymaps (using vim.diagnostic.jump if available)
+vim.keymap.set("n", "[d", function()
+  if vim.diagnostic.jump then
+    vim.diagnostic.jump({ count = -1, float = true })
+  else
+    vim.diagnostic.goto_prev()
+  end
+end, { desc = "Diagnostic: Prev error/warning" })
+
+vim.keymap.set("n", "]d", function()
+  if vim.diagnostic.jump then
+    vim.diagnostic.jump({ count = 1, float = true })
+  else
+    vim.diagnostic.goto_next()
+  end
+end, { desc = "Diagnostic: Next error/warning" })
 
 local c_runner_win = nil
 local c_runner_buf = nil
@@ -270,9 +272,6 @@ vim.api.nvim_create_user_command("CDebug", function(opts)
   local target = opts.args ~= "" and opts.args or vim.fn.expand("%:r")
   vim.cmd("Termdebug " .. target)
 end, { nargs = "?", complete = "file", desc = "Start GDB debugger on executable" })
-
--- Enforce colorscheme
-pcall(vim.cmd.colorscheme, "onedark_vivid")
 
 -- Live Server integration (:GoLive, :GoLiveStop)
 if vim.g.web_dev ~= false then
