@@ -27,7 +27,7 @@ set $term foot
 set $menu wmenu-run
 # Screen annotation (Gromit-MPX & SwayAnnotate Floating Toolbar)
 # Autostart daemon
-exec_always --no-startup-id gromit-mpx
+exec gromit-mpx
 
 # Keybindings for annotation control
 bindsym $mod+F9 exec gromit-mpx --toggle
@@ -41,8 +41,8 @@ bindsym $mod+grave exec sway-annotate
 bindsym Mod1+a exec sway-annotate
 
 # Screen Recording (wf-recorder)
-bindsym $mod+Shift+v exec /home/miraziz/.local/bin/wf-record-start
-bindsym $mod+Shift+x exec /home/miraziz/.local/bin/wf-record-stop
+bindsym $mod+Shift+v exec ~/.local/bin/wf-record-start
+bindsym $mod+Shift+x exec ~/.local/bin/wf-record-stop
 
 
 
@@ -266,7 +266,7 @@ bar {
 
     # When the status_command prints a new line to stdout, swaybar updates.
     # The default just shows the current date and time.
-    status_command while date +'%Y-%m-%d %X'; do sleep 1; done
+    status_command while date +'%Y-%m-%d %H:%M'; do sleep 30; done
 
     tray_output none
 
@@ -279,22 +279,8 @@ bar {
 
 include /etc/sway/config.d/*
 
-# ==========================================
-# JETBRAINS (WEBSTORM / GOLAND) WINDOW RULES
-# ==========================================
-
-# Qalqib chiquvchi va dialog oynalarini avtomatik floating qilish
-for_window [class="^jetbrains-.+" title="win0"] floating enable
-for_window [class="^jetbrains-.+" title="Welcome to .+"] floating enable
-for_window [class="^jetbrains-.+" window_type="dialog"] floating enable
-for_window [class="^jetbrains-.+" window_type="menu"] floating enable
-
-# WebStorm ochilganda avtomatik 1-ish stoliga tushishi uchun
-assign [class="^jetbrains-webstorm"] workspace number 1
-assign [app_id="^jetbrains-webstorm"] workspace number 1
-
 # ========================================================
-# SWAY <-> WEBSTORM ADVANCED INTEGRATION RULES
+# SWAY <-> JETBRAINS (WEBSTORM / GOLAND) INTEGRATION RULES
 # ========================================================
 
 # 1. Asosiy WebStorm oynasi faqat 1-ish stolida ochilsin
@@ -311,7 +297,7 @@ for_window [class="^jetbrains-.+" title="^win[0-9]+$"] floating enable, border n
 # 3. Maxsus oynalar (Settings, Git Commit, Search Everywhere, File Dialogs)
 for_window [class="^jetbrains-.+" title="Settings"] floating enable, resize set 1000 700
 for_window [class="^jetbrains-.+" title="Commit"] floating enable, resize set 900 650
-for_window [class="^jetbrains-.+" title="Welcome to WebStorm"] floating enable
+for_window [class="^jetbrains-.+" title="Welcome to .+"] floating enable
 for_window [class="^jetbrains-.+" title="Branches"] floating enable
 for_window [class="^jetbrains-.+" title="Rename"] floating enable
 
