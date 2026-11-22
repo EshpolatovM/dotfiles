@@ -177,6 +177,12 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function(ev)
     local opts = { buffer = ev.buf }
 
+    -- Buffer-local C/C++ indentation settings (tabs over spaces, 8-wide)
+    vim.bo[ev.buf].expandtab = false
+    vim.bo[ev.buf].tabstop = 8
+    vim.bo[ev.buf].shiftwidth = 8
+    vim.bo[ev.buf].softtabstop = 0
+
     -- C va C header fayllari uchun o'rganish maqsadida avtomatik to'ldirishlarni o'chirish
     vim.bo[ev.buf].omnifunc = ""
     vim.bo[ev.buf].completefunc = ""
