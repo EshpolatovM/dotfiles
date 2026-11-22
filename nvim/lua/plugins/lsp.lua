@@ -106,6 +106,8 @@ return {
         }),
       })
 
+      cmp.setup.filetype({ "c", "cpp" }, { enabled = false })
+
       -- Buffer-local LSP Keymaps & Semantic Tokens
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
