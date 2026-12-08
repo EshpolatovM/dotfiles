@@ -115,13 +115,20 @@ zle -N edit-command-line
 bindkey -M vicmd 'v' edit-command-line
 
 # Foot terminal shell integration (OSC 133: prompt jump Ctrl+Shift+z/x & pipe-command-output Ctrl+Shift+g)
+# Uses single-quoted printf (\033) and skips initial p10k instant-prompt pass to prevent startup warnings
 if [[ "${TERM:-}" == foot* ]]; then
   autoload -Uz add-zsh-hook
+  _foot_osc133_ready=0
   _foot_osc133_precmd() {
-    print -Pn "\e]133;D;%?\e\\\e]133;A\e\\"
+    local st=$?
+    if (( ! _foot_osc133_ready )); then
+      _foot_osc133_ready=1
+      return
+    fi
+    printf '\033]133;D;%s\033\\\033]133;A\033\\' "$st"
   }
   _foot_osc133_preexec() {
-    print -Pn "\e]133;C\e\\"
+    printf '\033]133;C\033\\'
   }
   add-zsh-hook precmd _foot_osc133_precmd
   add-zsh-hook preexec _foot_osc133_preexec
