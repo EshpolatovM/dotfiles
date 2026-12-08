@@ -301,11 +301,12 @@ bindsym $mod+Shift+p exec ~/.local/bin/screenshot output
 bindsym $mod+Ctrl+p exec ~/.local/bin/screenshot full
 bindsym $mod+Mod1+p exec ~/.local/bin/screenshot edit-window
 
-# 5. Keyboard-driven pointer emulation (wl-kbptr + Sway mouse mode for drag & scroll)
-# $mod+g: active window (tile->bisect); $mod+Shift+g: whole screen; $mod+Ctrl+g: OpenCV target auto-detect
-bindsym $mod+g exec wl-kbptr-sway-active-win
-bindsym $mod+Shift+g exec wl-kbptr
-bindsym $mod+Ctrl+g exec wl-kbptr-sway-active-win -o modes=floating','click -o mode_floating.source=detect
+# 5. Keyboard-driven pointer emulation (patched wl-kbptr with NULL keymap guard + Sway mouse mode)
+# --release ensures Super is released cleanly before wl-kbptr grabs keyboard input
+# $mod+g: active window; $mod+Shift+g: whole screen; $mod+Ctrl+g: two-step drag-and-drop
+bindsym --release $mod+g exec ~/.local/bin/wl-kbptr-sway-active-win
+bindsym --release $mod+Shift+g exec ~/.local/bin/wl-kbptr
+bindsym --release $mod+Ctrl+g exec ~/.local/bin/wl-kbptr-sway-active-win --drag
 
 # Fine-grained mouse mode: cursor movement, click, hold/release for drag, and scroll wheel
 mode "mouse" {
@@ -338,8 +339,8 @@ mode "mouse" {
     bindsym --release r seat seat0 cursor release button5
 
     # Jump cursor to target via wl-kbptr and return to mouse mode
-    bindsym a mode "default", exec 'wl-kbptr-sway-active-win; swaymsg mode mouse'
-    bindsym Shift+a mode "default", exec 'wl-kbptr; swaymsg mode mouse'
+    bindsym a mode "default", exec '~/.local/bin/wl-kbptr-sway-active-win; swaymsg mode mouse'
+    bindsym Shift+a mode "default", exec '~/.local/bin/wl-kbptr; swaymsg mode mouse'
 
     bindsym Return mode "default"
     bindsym Escape mode "default"

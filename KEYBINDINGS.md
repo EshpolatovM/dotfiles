@@ -37,9 +37,9 @@
 
 | Key | Action |
 | :--- | :--- |
-| `$mod+g` | `wl-kbptr` restricted to active window (`tile` -> `bisect`) |
+| `$mod+g` | `wl-kbptr` restricted to active window (`tile` -> `bisect`, patched crash-free build) |
 | `$mod+Shift+g` | `wl-kbptr` on entire screen |
-| `$mod+Ctrl+g` | `wl-kbptr` OpenCV target auto-detect in active window |
+| `$mod+Ctrl+g` | `wl-kbptr --drag` (two-step click-and-drag in active window) |
 | `$mod+Mod1+g` | Enter Sway `mouse` mode (fine move, drag, scroll) |
 | `$mod+Shift+t` | Emergency toggle touchpad (`enabled` / `disabled`; CLI: `swaymsg input type:touchpad events enabled`) |
 

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Safe active-window wrapper for patched ~/.local/bin/wl-kbptr
+# Falls back to full-screen wl-kbptr if no window is focused (avoids --restrict parse error)
+
+set -u
+
+BIN="$HOME/.local/bin/wl-kbptr"
+active_area=$(swaymsg -t get_tree 2>/dev/null | jq --raw-output \
+  '.. | (.nodes? + .floating_nodes? // empty)[] | select(.focused == true) | .rect | "\(.width)x\(.height)+\(.x)+\(.y)"' | head -n 1)
+
+if [[ "$active_area" =~ ^[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+$ ]]; then
+  exec "$BIN" --restrict "$active_area" "$@"
+else
+  exec "$BIN" "$@"
+fi
