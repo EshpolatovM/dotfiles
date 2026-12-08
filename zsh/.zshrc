@@ -89,18 +89,43 @@ setopt HIST_REDUCE_BLANKS       # Tidy up extraneous whitespace
 setopt HIST_VERIFY              # Review command before executing from history
 
 # ==============================================================================
-# Keyboard Bindings (Ergonomic Navigation)
+# Keyboard Bindings (Vi Mode + Ergonomic Insert Navigation)
 # ==============================================================================
-bindkey -e
-bindkey '^[[1;5C' forward-word                  # Ctrl+Right
-bindkey '^[[1;5D' backward-word                 # Ctrl+Left
-bindkey '^H' backward-kill-word                 # Ctrl+Backspace
-bindkey '^?' backward-delete-char               # Backspace
-bindkey '^[[3;5~' kill-word                     # Ctrl+Delete
-bindkey '^[[3~' delete-char                     # Delete
-bindkey '^[[H' beginning-of-line                # Home
-bindkey '^[[F' end-of-line                      # End
-bindkey '^ ' autosuggest-accept                 # Ctrl+Space to accept suggestion
+bindkey -v
+export KEYTIMEOUT=1                              # Instant Esc to Vi Normal mode
+bindkey '^[[1;5C' forward-word                   # Ctrl+Right
+bindkey '^[[1;5D' backward-word                  # Ctrl+Left
+bindkey '^H' backward-kill-word                  # Ctrl+Backspace
+bindkey '^?' backward-delete-char                # Backspace
+bindkey -M viins '^?' backward-delete-char       # Backspace in Vi insert mode
+bindkey -M viins '^H' backward-kill-word         # Ctrl+Backspace in Vi insert mode
+bindkey '^[[3;5~' kill-word                      # Ctrl+Delete
+bindkey '^[[3~' delete-char                      # Delete
+bindkey '^[[H' beginning-of-line                 # Home
+bindkey '^[[F' end-of-line                       # End
+bindkey -M viins '^A' beginning-of-line          # Keep Ctrl+A in Insert mode
+bindkey -M viins '^E' end-of-line                # Keep Ctrl+E in Insert mode
+bindkey -M viins '^K' kill-line                  # Keep Ctrl+K in Insert mode
+bindkey -M viins '^U' backward-kill-line         # Keep Ctrl+U in Insert mode
+bindkey '^ ' autosuggest-accept                  # Ctrl+Space to accept suggestion
+
+# Press 'v' in Vi Normal mode (Esc -> v) to edit the current command line in Neovim
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey -M vicmd 'v' edit-command-line
+
+# Foot terminal shell integration (OSC 133: prompt jump Ctrl+Shift+z/x & pipe-command-output Ctrl+Shift+g)
+if [[ "${TERM:-}" == foot* ]]; then
+  autoload -Uz add-zsh-hook
+  _foot_osc133_precmd() {
+    print -Pn "\e]133;D;%?\e\\\e]133;A\e\\"
+  }
+  _foot_osc133_preexec() {
+    print -Pn "\e]133;C\e\\"
+  }
+  add-zsh-hook precmd _foot_osc133_precmd
+  add-zsh-hook preexec _foot_osc133_preexec
+fi
 
 # History Substring Search Keybindings (Up/Down Arrow)
 HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1

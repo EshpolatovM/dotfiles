@@ -157,3 +157,26 @@
 - `Ctrl+K`: Universal search | `Ctrl+Shift+P`: Command Palette
 - `Ctrl+,`: Settings | `Ctrl+/`: Shortcuts overlay
 - **Requires `$mod+g` (`wl-kbptr`)**: Body format radio/dropdown (`raw`/`JSON`), Params/Headers/Auth sub-tabs when focus is trapped, Environment selector dropdown, Response copy/format buttons.
+
+---
+
+## 9. Terminal: Foot + Zsh Vi Mode + Tmux
+
+### Foot (No Mouse Scroll & Copy):
+- `Ctrl+Shift+e`: Open **entire scrollback** in floating `nvim -R` (`/` search, `v`/`yy` copy to clipboard, `q` close)
+- `Ctrl+Shift+g`: Open **last command output** in floating `nvim -R` (uses Zsh OSC-133)
+- `Ctrl+Shift+y`: Hint-copy visible URLs (`Ctrl+Shift+o` opens them)
+- `Ctrl+Mod1+y`: Hint-copy visible hex hashes (git commits, etc.)
+- `Ctrl+Shift+z` / `Ctrl+Shift+x`: Jump to previous / next prompt
+- `Ctrl+Shift+k` / `Ctrl+Shift+j`: Scroll up / down 1 line (`Alt+Shift+u` / `Alt+Shift+d` half-page)
+- `Ctrl+Shift+r`: Search scrollback | `Ctrl+Shift+c` / `Ctrl+Shift+v`: Copy / Paste
+
+### Zsh (Vi Mode):
+- `Esc` (`CapsLock`): Vi Normal mode (`h/j/k/l`, `w/b`, `ciw`, `dd`, `0/$`)
+- `Esc` -> `v`: Edit current command line in **Neovim**
+- `Ctrl+a` / `Ctrl+e` (in Insert mode), `Ctrl+Space` (accept autosuggestion), `Ctrl+r` / `Ctrl+t` / `Alt+c` (`fzf`)
+
+### Tmux (`Ctrl+a` prefix):
+- `Alt+v` (no prefix!) or `Ctrl+a [`: Enter **Vi Copy Mode** (`hjkl`, `Ctrl+u/d`, `/`, `v` select, `y` copy via `wl-copy`)
+- `Ctrl+a e`: Open pane scrollback in floating `nvim -R` popup
+- `Ctrl+a |` / `Ctrl+a -`: Split horizontal / vertical | `Alt+hjkl`: Switch panes | `Ctrl+a H/J/K/L`: Resize panes
