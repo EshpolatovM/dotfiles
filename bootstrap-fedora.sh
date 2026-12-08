@@ -30,6 +30,7 @@ BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 git clone --depth 1 https://github.com/moverest/wl-kbptr.git "$BUILD_DIR/wl-kbptr"
 git -C "$BUILD_DIR/wl-kbptr" apply "$DOTFILES_DIR/patches/wl-kbptr-null-xkb-guard.patch"
+git -C "$BUILD_DIR/wl-kbptr" apply "$DOTFILES_DIR/patches/wl-kbptr-double-click.patch"
 meson setup "$BUILD_DIR/wl-kbptr/build" "$BUILD_DIR/wl-kbptr" --buildtype=release
 meson compile -C "$BUILD_DIR/wl-kbptr/build"
 install -m 755 "$BUILD_DIR/wl-kbptr/build/wl-kbptr" "$HOME/.local/bin/wl-kbptr"

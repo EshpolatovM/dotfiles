@@ -1,6 +1,8 @@
+diff --git a/src/main.c b/src/main.c
+index 508c426..11f3354 100644
 --- a/src/main.c
 +++ b/src/main.c
-@@ -236,6 +236,13 @@ static void handle_keyboard_keymap(
+@@ -236,6 +236,15 @@ static void handle_keyboard_keymap(
          break;
      }
  
@@ -16,7 +18,7 @@
      if (seat->state->config.general.home_row_keys == NULL) {
          load_home_row(
              seat->xkb_keymap, seat->state->home_row,
-@@ -250,6 +257,9 @@ static void handle_keyboard_key(
+@@ -250,6 +259,9 @@ static void handle_keyboard_key(
      uint32_t key, uint32_t key_state
  ) {
      struct seat        *seat = data;
@@ -26,7 +28,7 @@
      char                text[64];
      const xkb_keycode_t key_code = key + 8;
      const xkb_keysym_t  key_sym =
-@@ -272,6 +282,9 @@ static void handle_keyboard_modifiers(
+@@ -272,6 +284,9 @@ static void handle_keyboard_modifiers(
      uint32_t group
  ) {
      struct seat *seat = data;

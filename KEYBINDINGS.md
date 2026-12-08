@@ -46,7 +46,7 @@
 ### Inside `wl-kbptr` (`bisect` / `split` mode):
 - `Backspace`: Step back one selection
 - `Enter` or `Space`: Move cursor to red marker without clicking
-- `g`: Left click | `h`: Right click | `b`: Middle click | `Esc`: Cancel
+- `g`: Left click | `x`: Double left click | `h`: Right click | `b`: Middle click | `Esc`: Cancel
 
 ### Inside Sway `mouse` mode (`$mod+Mod1+g`):
 - `h / j / k / l`: Move cursor 15px (`Shift+hjkl` = 60px)

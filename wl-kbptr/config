@@ -4,7 +4,7 @@
 [general]
 # Empty uses default key layout mapping; keep default to avoid layout mismatch
 home_row_keys=
-# Chain tile grid first, then bisect refinement (press g=left, h=right, b=middle, Enter/Space=move)
+# Chain tile grid first, then bisect refinement (press g=left, x=double-left, h=right, b=middle, Enter/Space=move)
 modes=tile,bisect
 cancellation_status_code=0
 

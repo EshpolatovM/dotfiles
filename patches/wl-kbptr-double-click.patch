@@ -1,0 +1,116 @@
+diff --git a/src/main.c b/src/main.c
+index 11f3354..595c601 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -639,6 +639,9 @@ static void print_result(struct state *state) {
+     case CLICK_RIGHT_BTN:
+         click = 'r';
+         break;
++    case CLICK_DOUBLE_LEFT_BTN:
++        click = 'D';
++        break;
+     case CLICK_DRAG:
+         click = 'd';
+         break;
+diff --git a/src/mode_bisect.c b/src/mode_bisect.c
+index 0cd572e..a45a87f 100644
+--- a/src/mode_bisect.c
++++ b/src/mode_bisect.c
+@@ -459,6 +459,11 @@ static bool bisect_mode_key(
+         }
+         return true;
+ 
++    case XKB_KEY_x:
++        state->click = CLICK_DOUBLE_LEFT_BTN;
++        enter_next_mode(state, ms->areas[ms->current]);
++        return false;
++
+     default:
+         if (ms->current + 1 >= BISECT_MAX_HISTORY) {
+             return false;
+diff --git a/src/mode_split.c b/src/mode_split.c
+index 58c18e6..e5b2c5b 100644
+--- a/src/mode_split.c
++++ b/src/mode_split.c
+@@ -305,6 +305,11 @@ static bool split_mode_key(
+ 
+     case XKB_KEY_Down:
+         return split_mode_split(state, mode_state, SPLIT_DIR_DOWN);
++
++    case XKB_KEY_x:
++        state->click = CLICK_DOUBLE_LEFT_BTN;
++        enter_next_mode(state, ms->areas[ms->current]);
++        return false;
+     }
+ 
+     int matched_i = find_str(state->home_row, HOME_ROW_LEN_WITH_BTN, text);
+diff --git a/src/utils.h b/src/utils.h
+index 3e0fac1..9967a07 100644
+--- a/src/utils.h
++++ b/src/utils.h
+@@ -18,6 +18,7 @@ enum click {
+     CLICK_LEFT_BTN,
+     CLICK_RIGHT_BTN,
+     CLICK_MIDDLE_BTN,
++    CLICK_DOUBLE_LEFT_BTN,
+     CLICK_DRAG,
+ };
+ 
+diff --git a/src/utils_wayland.c b/src/utils_wayland.c
+index ec8784b..1baeef6 100644
+--- a/src/utils_wayland.c
++++ b/src/utils_wayland.c
+@@ -5,6 +5,7 @@
+ #include "state.h"
+ #include "wlr-virtual-pointer-unstable-v1-client-protocol.h"
+ 
++#include <unistd.h>
+ #include <wayland-client.h>
+ 
+ static void _apply_transform(
+@@ -93,20 +94,31 @@ void move_pointer(
+     zwlr_virtual_pointer_v1_frame(virt_pointer);
+     wl_display_roundtrip(state->wl_display);
+ 
+-    if (state->click != CLICK_NONE) {
+-        int btn = 271 + click;
+-
+-        zwlr_virtual_pointer_v1_button(
+-            virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_PRESSED
+-        );
+-        zwlr_virtual_pointer_v1_frame(virt_pointer);
+-        wl_display_roundtrip(state->wl_display);
+-
+-        zwlr_virtual_pointer_v1_button(
+-            virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_RELEASED
+-        );
+-        zwlr_virtual_pointer_v1_frame(virt_pointer);
+-        wl_display_roundtrip(state->wl_display);
++    if (click != CLICK_NONE) {
++        int btn   = (click == CLICK_DOUBLE_LEFT_BTN) ? 272 : (271 + click);
++        int count = (click == CLICK_DOUBLE_LEFT_BTN) ? 2 : 1;
++
++        for (int i = 0; i < count; i++) {
++            if (i > 0) {
++                usleep(40000);
++            }
++
++            zwlr_virtual_pointer_v1_button(
++                virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_PRESSED
++            );
++            zwlr_virtual_pointer_v1_frame(virt_pointer);
++            wl_display_roundtrip(state->wl_display);
++
++            if (count > 1) {
++                usleep(20000);
++            }
++
++            zwlr_virtual_pointer_v1_button(
++                virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_RELEASED
++            );
++            zwlr_virtual_pointer_v1_frame(virt_pointer);
++            wl_display_roundtrip(state->wl_display);
++        }
+     }
+ 
+     zwlr_virtual_pointer_v1_destroy(virt_pointer);
