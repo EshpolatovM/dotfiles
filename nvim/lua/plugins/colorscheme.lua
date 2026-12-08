@@ -1,8 +1,3 @@
--- Alias native_lsp to nvim_lsp to satisfy onedarkpro's plugin loader
-package.preload["onedarkpro.highlights.plugins.native_lsp"] = function()
-  return require("onedarkpro.highlights.plugins.nvim_lsp")
-end
-
 return {
   {
     "olimorris/onedarkpro.nvim",
@@ -33,13 +28,9 @@ return {
       },
       plugins = {
         treesitter = true,
-        native_lsp = true,
         nvim_lsp = true,
-        lsp_saga = true,
         lsp_semantic_tokens = true,
-        rainbow_delimiters = true,
         telescope = true,
-        nvim_cmp = true,
       },
       highlights = {
         -- 1. Control flow & loop keywords (vivid purple, bold & italic)
@@ -134,15 +125,6 @@ return {
         ["@lsp.typemod.variable.defaultLibrary"] = { fg = "${red}" },
         ["@lsp.typemod.function.defaultLibrary"] = { fg = "${blue}", style = "bold" },
         ["@lsp.typemod.method.defaultLibrary"] = { fg = "${blue}", style = "bold" },
-
-        -- 7. Distinct Rainbow Delimiters integration
-        ["RainbowDelimiterRed"] = { fg = "${red}", style = "bold" },
-        ["RainbowDelimiterYellow"] = { fg = "${yellow}", style = "bold" },
-        ["RainbowDelimiterBlue"] = { fg = "${blue}", style = "bold" },
-        ["RainbowDelimiterOrange"] = { fg = "${orange}", style = "bold" },
-        ["RainbowDelimiterGreen"] = { fg = "${green}", style = "bold" },
-        ["RainbowDelimiterViolet"] = { fg = "${purple}", style = "bold" },
-        ["RainbowDelimiterCyan"] = { fg = "${cyan}", style = "bold" },
       },
     },
     config = function(_, opts)

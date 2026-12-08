@@ -1,0 +1,27 @@
+# Mako notification daemon configuration (Wayland)
+# Options verified from `man 5 mako`
+
+font=JetBrainsMono Nerd Font 11
+background-color=#1e1e2e
+text-color=#cdd6f4
+border-color=#89b4fa
+border-size=2
+border-radius=6
+padding=10
+margin=10
+width=380
+height=140
+# Automatically expire notifications after 5 seconds even if app sets timeout=0 (Telegram/notify-send)
+default-timeout=5000
+ignore-timeout=1
+# Keep up to 20 notifications in history for `makoctl restore`
+max-history=20
+history=1
+markup=1
+actions=1
+
+# Critical alerts stay visible until manually dismissed ($mod+n)
+[urgency=critical]
+ignore-timeout=0
+default-timeout=0
+border-color=#f38ba8

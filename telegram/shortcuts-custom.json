@@ -1,0 +1,46 @@
+[
+    {
+        "command": "next_chat",
+        "keys": "alt+j"
+    },
+    {
+        "command": "previous_chat",
+        "keys": "alt+k"
+    },
+    {
+        "command": "next_folder",
+        "keys": "ctrl+alt+j"
+    },
+    {
+        "command": "previous_folder",
+        "keys": "ctrl+alt+k"
+    },
+    {
+        "command": "first_chat",
+        "keys": "alt+g"
+    },
+    {
+        "command": "last_chat",
+        "keys": "alt+shift+g"
+    },
+    {
+        "command": "show_chat_menu",
+        "keys": "alt+i"
+    },
+    {
+        "command": "show_chat_preview",
+        "keys": "alt+p"
+    },
+    {
+        "command": "read_chat",
+        "keys": "alt+r"
+    },
+    {
+        "command": "archive_chat",
+        "keys": "alt+a"
+    },
+    {
+        "command": "show_scheduled",
+        "keys": "alt+s"
+    }
+]

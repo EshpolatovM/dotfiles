@@ -214,6 +214,10 @@ function M.reload()
 end
 
 function M.setup()
+  if vim.g.web_dev == false then
+    return
+  end
+
   vim.api.nvim_create_user_command("GoLive", function()
     M.start()
   end, { desc = "Start Live Server" })

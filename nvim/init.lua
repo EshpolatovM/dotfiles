@@ -18,7 +18,7 @@ vim.opt.backup = false
 vim.opt.undofile = true
 vim.opt.scrolloff = 8
 vim.opt.signcolumn = "yes"
-vim.opt.updatetime = 50
+vim.opt.updatetime = 250
 
 -- Minimal UI & UX conveniences
 vim.opt.showmode = false
@@ -81,11 +81,6 @@ for _, mode in ipairs({ "n", "v" }) do
   vim.keymap.set(mode, "<BS>", "<nop>", { noremap = true, silent = true })
 end
 
--- Telescope Keybindings
-vim.keymap.set("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find files" })
-vim.keymap.set("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { desc = "Live grep" })
-vim.keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<cr>", { desc = "Buffers" })
-vim.keymap.set("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", { desc = "Help tags" })
 
 -- File Explorer (Oil)
 vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
@@ -130,12 +125,47 @@ local function toggle_terminal()
 end
 
 vim.keymap.set("n", "<leader>t", toggle_terminal, { desc = "Toggle bottom terminal (12 rows)" })
-vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { desc = "Switch to normal mode from terminal" })
+-- Use Alt+Esc (or Ctrl+\ Ctrl+n) to exit terminal mode so plain Esc passes through to claude/yazi/lazygit
+vim.keymap.set("t", "<M-Esc>", [[<C-\><C-n>]], { desc = "Switch to normal mode from terminal" })
 
--- Bufferline Keybindings
-vim.keymap.set("n", "<Tab>", ":BufferLineCycleNext<CR>", { silent = true, desc = "Next open file" })
-vim.keymap.set("n", "<S-Tab>", ":BufferLineCyclePrev<CR>", { silent = true, desc = "Previous open file" })
+-- Built-in Buffer Keybindings (replaces bufferline.nvim)
+vim.keymap.set("n", "<Tab>", ":bnext<CR>", { silent = true, desc = "Next open file" })
+vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>", { silent = true, desc = "Previous open file" })
 vim.keymap.set("n", "<leader>x", ":bdelete<CR>", { silent = true, desc = "Close current buffer" })
+
+-- Minimal pure-Lua Statusline (Mode, File, Git, LSP, Diagnostics, Position)
+local mode_labels = {
+  n = "N",
+  no = "N-OP",
+  i = "I",
+  ic = "I",
+  v = "V",
+  V = "V-L",
+  ["\22"] = "V-B",
+  c = "C",
+  R = "R",
+  t = "T",
+}
+
+function _G.user_statusline()
+  local m = mode_labels[vim.api.nvim_get_mode().mode] or "N"
+  local branch = vim.b.gitsigns_head and (" [" .. vim.b.gitsigns_head .. "]") or ""
+
+  local clients = vim.lsp.get_clients({ bufnr = 0 })
+  local lsp_str = ""
+  if #clients > 0 then
+    lsp_str = " [" .. clients[1].name .. "]"
+  end
+
+  local err = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.ERROR })
+  local warn = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.WARN })
+  local diag = (err > 0 or warn > 0) and string.format(" E:%d W:%d", err, warn) or ""
+
+  return string.format(" [%s] %%f %%m%%r%s%%=%s%s  %%y  %%l:%%c  %%p%%%% ", m, branch, lsp_str, diag)
+end
+
+vim.opt.laststatus = 2
+vim.opt.statusline = "%!v:lua.user_statusline()"
 
 -- Manual Formatting Keymap & Command (:Format)
 vim.keymap.set({ "n", "v" }, "<leader>mp", function()
@@ -154,18 +184,35 @@ vim.api.nvim_create_user_command("Format", function()
   })
 end, { desc = "Manual format current buffer (conform)" })
 
--- Quick Node.js Runner Keymap
-vim.keymap.set("n", "<leader>r", ":w<CR>:!node %<CR>", { noremap = true, silent = false, desc = "Save and run file with node" })
+-- Quick Node.js Runner Keymap (Buffer-local for JS/TS)
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "javascript", "typescript" },
+  callback = function(ev)
+    vim.keymap.set("n", "<leader>r", ":w<CR>:!node %<CR>", {
+      buffer = ev.buf,
+      noremap = true,
+      silent = false,
+      desc = "Save and run file with node",
+    })
+  end,
+})
 
--- Diagnostics & LSP Global Keymaps
-vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP: Code action" })
-vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { desc = "Diagnostic: Open float" })
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Diagnostic: Prev error/warning" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Diagnostic: Next error/warning" })
-vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "LSP: Definition" })
-vim.keymap.set("n", "gr", vim.lsp.buf.references, { desc = "LSP: References" })
-vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "LSP: Hover" })
-vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "LSP: Rename" })
+-- Diagnostic navigation keymaps (using vim.diagnostic.jump if available)
+vim.keymap.set("n", "[d", function()
+  if vim.diagnostic.jump then
+    vim.diagnostic.jump({ count = -1, float = true })
+  else
+    vim.diagnostic.goto_prev()
+  end
+end, { desc = "Diagnostic: Prev error/warning" })
+
+vim.keymap.set("n", "]d", function()
+  if vim.diagnostic.jump then
+    vim.diagnostic.jump({ count = 1, float = true })
+  else
+    vim.diagnostic.goto_next()
+  end
+end, { desc = "Diagnostic: Next error/warning" })
 
 local c_runner_win = nil
 local c_runner_buf = nil
@@ -176,6 +223,12 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = { "c", "cpp" },
   callback = function(ev)
     local opts = { buffer = ev.buf }
+
+    -- Buffer-local C/C++ indentation settings (tabs over spaces, 8-wide)
+    vim.bo[ev.buf].expandtab = false
+    vim.bo[ev.buf].tabstop = 8
+    vim.bo[ev.buf].shiftwidth = 8
+    vim.bo[ev.buf].softtabstop = 0
 
     -- C va C header fayllari uchun o'rganish maqsadida avtomatik to'ldirishlarni o'chirish
     vim.bo[ev.buf].omnifunc = ""
@@ -199,7 +252,7 @@ vim.api.nvim_create_autocmd("FileType", {
       if vim.fn.filereadable("Makefile") == 1 or vim.fn.filereadable("makefile") == 1 then
         cmd = "make && ./%<"
       else
-        cmd = string.format("%s -Wall \"%%\" -o \"%%<\" && \"./%%<\"", compiler)
+        cmd = string.format("%s -Wall -Wextra -g -fsanitize=address,undefined \"%%\" -o \"%%<\" && \"./%%<\"", compiler)
       end
 
       -- Pastki qismda 12 qatorli interaktiv terminal ochish
@@ -255,10 +308,9 @@ vim.api.nvim_create_user_command("CDebug", function(opts)
   vim.cmd("Termdebug " .. target)
 end, { nargs = "?", complete = "file", desc = "Start GDB debugger on executable" })
 
--- Enforce colorscheme
-pcall(vim.cmd.colorscheme, "onedark_vivid")
-
 -- Live Server integration (:GoLive, :GoLiveStop)
-pcall(function()
-  require("live_server").setup()
-end)
+if vim.g.web_dev ~= false then
+  pcall(function()
+    require("live_server").setup()
+  end)
+end

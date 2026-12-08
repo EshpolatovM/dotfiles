@@ -1,0 +1,12 @@
+" Tridactyl configuration for Firefox (Vim-style browser control)
+" Note: Requires Tridactyl Native Messenger (`:nativeinstall` inside Firefox) for rc file loading.
+
+" Use home-row keys first when pressing 'f' / 'F' to follow links
+set hintchars asdfghjkl
+
+" Enable smooth scrolling for j/k/C-d/C-u
+set smoothscroll true
+
+" Switch tabs with J (next) and K (previous), matching Vim buffer habits
+bind J tabnext
+bind K tabprev

@@ -13,7 +13,7 @@ return {
     },
     opts = {
       arg = leet_arg,
-      lang = "javascript",
+      lang = "c",
       plugins = {
         non_standalone = true,
       },

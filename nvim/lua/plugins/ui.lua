@@ -1,27 +1,36 @@
 return {
-  -- Web Dev Icons
+  -- Minimal git signs in signcolumn + hunk navigation/actions
   {
-    "nvim-tree/nvim-web-devicons",
-    lazy = true,
-  },
+    "lewis6991/gitsigns.nvim",
+    event = { "BufReadPre", "BufNewFile" },
+    opts = {
+      on_attach = function(bufnr)
+        local gs = require("gitsigns")
+        local map = function(mode, l, r, desc)
+          vim.keymap.set(mode, l, r, { buffer = bufnr, desc = desc })
+        end
 
-  -- Buffer Management & Visual Tabs
-  {
-    "akinsho/bufferline.nvim",
-    version = "*",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    config = function()
-      require("bufferline").setup({
-        options = {
-          mode = "buffers",
-          separator_style = "thin",
-          show_buffer_close_icons = false,
-          show_close_icon = false,
-          show_tab_indicators = true,
-          always_show_bufferline = true,
-          diagnostics = false,
-        },
-      })
-    end,
+        map("n", "]c", function()
+          if vim.wo.diff then
+            vim.cmd.normal({ "]c", bang = true })
+          else
+            gs.nav_hunk("next")
+          end
+        end, "Git: Next hunk")
+
+        map("n", "[c", function()
+          if vim.wo.diff then
+            vim.cmd.normal({ "[c", bang = true })
+          else
+            gs.nav_hunk("prev")
+          end
+        end, "Git: Prev hunk")
+
+        map("n", "<leader>gs", gs.stage_hunk, "Git: Stage hunk")
+        map("n", "<leader>gr", gs.reset_hunk, "Git: Reset hunk")
+        map("n", "<leader>gp", gs.preview_hunk, "Git: Preview hunk")
+        map("n", "<leader>gb", gs.blame_line, "Git: Blame line")
+      end,
+    },
   },
 }

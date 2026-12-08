@@ -1,13 +1,17 @@
 return {
-  -- Fuzzy Finder (Telescope)
+  -- Fuzzy Finder (Telescope, lazy-loaded on keymaps/command)
   {
     "nvim-telescope/telescope.nvim",
-    lazy = false,
+    cmd = "Telescope",
+    keys = {
+      { "<leader>ff", function() require("telescope.builtin").find_files() end, desc = "Find files" },
+      { "<leader>fg", function() require("telescope.builtin").live_grep() end, desc = "Live grep" },
+      { "<leader>fb", function() require("telescope.builtin").buffers() end, desc = "Buffers" },
+      { "<leader>fh", function() require("telescope.builtin").help_tags() end, desc = "Help tags" },
+    },
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
-      local telescope = require("telescope")
-      local builtin = require("telescope.builtin")
-      telescope.setup({
+      require("telescope").setup({
         defaults = {
           file_ignore_patterns = {
             "node_modules",
@@ -23,21 +27,15 @@ return {
           },
         },
       })
-
-      vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find files" })
-      vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Live grep" })
-      vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Buffers" })
-      vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Help tags" })
     end,
   },
 
-  -- Autopairs
+  -- Autopairs (disabled in C/C++ to keep manual typing)
   {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
     config = function()
-      local autopairs = require("nvim-autopairs")
-      autopairs.setup({
+      require("nvim-autopairs").setup({
         check_ts = true,
         enable_moveright = true,
         disable_filetype = { "TelescopePrompt", "spectre_panel", "c", "cpp" },
@@ -46,62 +44,36 @@ return {
           javascript = { "template_string" },
         },
       })
-      local ok_cmp, cmp = pcall(require, "cmp")
-      if ok_cmp then
-        local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-        cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
-      end
-    end,
-  },
-
-  -- Auto-closing HTML/JSX/TSX tags
-  {
-    "windwp/nvim-ts-autotag",
-    event = { "BufReadPre", "BufNewFile" },
-    config = function()
-      require("nvim-ts-autotag").setup({
-        opts = {
-          enable_close = true,
-          enable_rename = true,
-          enable_close_on_slash = true,
-        },
-      })
     end,
   },
 
   -- Formatting on Save & Manual (conform.nvim)
+  -- Note: C/C++ format_on_save stays disabled (manual via <leader>mp / :Format)
   {
     "stevearc/conform.nvim",
     event = { "BufReadPre", "BufNewFile" },
     cmd = { "ConformInfo" },
-    config = function()
-      require("conform").setup({
-        formatters_by_ft = {
-          javascript = { "prettierd", "prettier", stop_after_first = true },
-          typescript = { "prettierd", "prettier", stop_after_first = true },
-          javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-          typescriptreact = { "prettierd", "prettier", stop_after_first = true },
-          json = { "prettierd", "prettier", stop_after_first = true },
-          jsonc = { "prettierd", "prettier", stop_after_first = true },
-          css = { "prettierd", "prettier", stop_after_first = true },
-          scss = { "prettierd", "prettier", stop_after_first = true },
-          html = { "prettierd", "prettier", stop_after_first = true },
-          markdown = { "prettierd", "prettier", stop_after_first = true },
-          yaml = { "prettierd", "prettier", stop_after_first = true },
-          c = { "clang-format" },
-          cpp = { "clang-format" },
-        },
-        format_on_save = function(bufnr)
-          local ft = vim.bo[bufnr].filetype
-          if ft == "c" or ft == "cpp" then
-            return nil
-          end
-          return {
-            timeout_ms = 1000,
-            lsp_format = "fallback",
-          }
-        end,
-      })
+    opts = {
+      formatters_by_ft = {
+        c = { "clang-format" },
+        cpp = { "clang-format" },
+        lua = { "stylua" },
+        sh = { "shfmt" },
+        bash = { "shfmt" },
+      },
+      format_on_save = function(bufnr)
+        local ft = vim.bo[bufnr].filetype
+        if ft == "c" or ft == "cpp" then
+          return nil
+        end
+        return {
+          timeout_ms = 1000,
+          lsp_format = "fallback",
+        }
+      end,
+    },
+    config = function(_, opts)
+      require("conform").setup(opts)
     end,
   },
 
@@ -114,19 +86,9 @@ return {
     end,
   },
 
-  -- Commenting
-  {
-    "numToStr/Comment.nvim",
-    event = "VeryLazy",
-    config = function()
-      require("Comment").setup()
-    end,
-  },
-
-  -- Oil (File Explorer)
+  -- Oil (File Explorer, without icon-pack decoration)
   {
     "stevearc/oil.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       require("oil").setup({
         default_file_explorer = true,

@@ -108,9 +108,6 @@ main() {
   if [ -f "$DOTFILES_DIR/sway/wallpaper.png" ]; then
     link_file "$DOTFILES_DIR/sway/wallpaper.png" "$HOME/.config/sway/wallpaper.png"
   fi
-  if [ -f "$DOTFILES_DIR/gromit-mpx/gromit-mpx.cfg" ]; then
-    link_file "$DOTFILES_DIR/gromit-mpx/gromit-mpx.cfg" "$HOME/.config/gromit-mpx.cfg"
-  fi
   if [ -f "$DOTFILES_DIR/wayscriber/config.toml" ]; then
     mkdir -p "$HOME/.config/wayscriber"
     link_file "$DOTFILES_DIR/wayscriber/config.toml" "$HOME/.config/wayscriber/config.toml"
@@ -123,10 +120,33 @@ main() {
     link_file "$DOTFILES_DIR/foot/foot.ini" "$HOME/.config/foot/foot.ini"
   fi
 
-  # 5. Starship Prompt
-  if [ -f "$DOTFILES_DIR/starship/starship.toml" ]; then
-    log_info "Configuring Starship Prompt..."
-    link_file "$DOTFILES_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
+  # 5. Keyboard-Only Tools (wl-kbptr, mako, zathura, tridactyl, yazi)
+  log_info "Configuring Keyboard-Only Tools..."
+  for pair in \
+    "wl-kbptr/config:$HOME/.config/wl-kbptr/config" \
+    "mako/config:$HOME/.config/mako/config" \
+    "zathura/zathurarc:$HOME/.config/zathura/zathurarc" \
+    "tridactyl/tridactylrc:$HOME/.config/tridactyl/tridactylrc" \
+    "yazi/yazi.toml:$HOME/.config/yazi/yazi.toml" \
+    "clangd/config.yaml:$HOME/.config/clangd/config.yaml" \
+    "telegram/shortcuts-custom.json:$HOME/.local/share/TelegramDesktop/tdata/shortcuts-custom.json"; do
+    local rel="${pair%%:*}"
+    local dest="${pair#*:}"
+    if [ -f "$DOTFILES_DIR/$rel" ]; then
+      link_file "$DOTFILES_DIR/$rel" "$dest"
+    fi
+  done
+
+  if [ -f "$DOTFILES_DIR/tg/conf.py.template" ]; then
+    mkdir -p "$HOME/.config/tg"
+    if [ ! -f "$HOME/.config/tg/conf.py" ]; then
+      cp "$DOTFILES_DIR/tg/conf.py.template" "$HOME/.config/tg/conf.py"
+      log_success "Created ~/.config/tg/conf.py from template (run 'tg login' to set PHONE)"
+    elif ! grep -q "NOTIFY_CMD" "$HOME/.config/tg/conf.py"; then
+      printf "\n" >> "$HOME/.config/tg/conf.py"
+      cat "$DOTFILES_DIR/tg/conf.py.template" >> "$HOME/.config/tg/conf.py"
+      log_success "Appended Linux/Wayland defaults to existing ~/.config/tg/conf.py"
+    fi
   fi
 
   # 6. Tmux & Psql

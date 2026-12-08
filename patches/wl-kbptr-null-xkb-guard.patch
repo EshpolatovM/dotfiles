@@ -1,0 +1,38 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -236,6 +236,13 @@ static void handle_keyboard_keymap(
+         break;
+     }
+ 
++    if (seat->xkb_keymap == NULL) {
++        seat->xkb_keymap = xkb_keymap_new_from_names(
++            seat->xkb_context, NULL, XKB_KEYMAP_COMPILE_NO_FLAGS
++        );
++    }
++    if (seat->xkb_keymap == NULL) {
++        return;
++    }
++
+     if (seat->state->config.general.home_row_keys == NULL) {
+         load_home_row(
+             seat->xkb_keymap, seat->state->home_row,
+@@ -250,6 +257,9 @@ static void handle_keyboard_key(
+     uint32_t key, uint32_t key_state
+ ) {
+     struct seat        *seat = data;
++    if (seat->xkb_state == NULL) {
++        return;
++    }
+     char                text[64];
+     const xkb_keycode_t key_code = key + 8;
+     const xkb_keysym_t  key_sym =
+@@ -272,6 +282,9 @@ static void handle_keyboard_modifiers(
+     uint32_t group
+ ) {
+     struct seat *seat = data;
++    if (seat->xkb_state == NULL) {
++        return;
++    }
+     xkb_state_update_mask(
+         seat->xkb_state, mods_depressed, mods_latched, mods_locked, 0, 0, group
+     );

@@ -1,113 +1,45 @@
-# 🐧 Dotfiles — Sway WM & Developer Environment
+# 🐧 Dotfiles — 100% Keyboard-Only Sway Workstation
 
-Assalomu alaykum!
-Linux Sway WM (Wayland) interfeysida birinchi qadam qo'yganlar va dasturchilar uchun to'liq tayyor, qulay va optimallashtirilgan sozlamalar to'plami (Fedora / Arch / Ubuntu Wayland).
-
----
-
-## 🚀 Tarkibi va Xususiyatlari
-
-- **Sway WM**: Yengil, tezkor va zamonaviy Wayland tiling window manager.
-- **Foot Terminal**: Ultra-tezkor Wayland terminal emulyatori (OLED dark mavzu).
-- **Neovim (Lazy.nvim)**: Modulli zamonaviy Neovim konfiguratsiyasi (LSP, Treesitter, Telescope, Bufferline, Live Server).
-- **Zsh & Powerlevel10k**: Chiroyli va tezkor buyruqlar satri (avtoto'ldirish, syntax highlighting, fzf).
-- **Ekran Yozish (wf-recorder)**: Ovoz bilan birga yuqori sifatli video yozish va to'xtatish skriptlari.
-- **Ekran Chizish (Gromit-MPX & Wayscriber)**: Dars o'tish, videorolik va taqdimotlar uchun to'g'ridan-to'g'ri ekranga chizish vositalari.
-- **Avtomatik Ovoz Boshqaruvi**: Quloqchin (3.5mm jack) ulanganda avtomatik profil almashtirish skripti va mikrafon boshqaruvi.
-- **Tmux & Starship & IdeaVim**: Qo'shimcha terminal va JetBrains IDE vim sozlamalari.
+Fedora Linux + Sway (Wayland) uchun to‘liq klaviaturadan boshqariladigan, minimal va tezkor ish stoli konfiguratsiyalari.
 
 ---
 
-## ⌨️ Asosiy Qaynoq Tugmalar (Keybindings)
+## 🚀 Asosiy tarkib
 
-### 🪟 Sway WM Asosiy
-| Tugmalar | Vazifasi |
-|---|---|
-| `Super + Enter` | Foot terminalini ochish |
-| `Super + d` | Ilovalar menyusi (`wmenu-run`) |
-| `Super + Shift + q` | Oynani yopish |
-| `Super + h/j/k/l` | Oynalar bo'ylab harakatlanish |
-| `Super + Shift + h/j/k/l` | Oynani siljitish |
-| `Super + f` | To'liq ekran (Fullscreen) |
-| `Super + Space` | Floating / Tiling rejimiga o'tish |
-| `Super + Shift + c` | Sway konfiguratsiyasini qayta yuklash (Reload) |
-| `Super + Shift + e` | Sway'dan chiqish (Logout menyusi) |
-
-### 📸 Skrinshot & Ekran Chizish (Annotation)
-| Tugmalar | Vazifasi |
-|---|---|
-| `PrtSc` | Wayscriber ekran chizish overlay rejimini yoqish/o'chirish |
-| `Shift + PrtSc` | Belgilangan maydonni skrinshot qilish (`grim` + `slurp`) |
-| `Super + F9` | Gromit-MPX ekran chizish rejimini yoqish/o'chirish |
-| `Super + Shift + F9` | Ekranni barcha chiziqlardan tozalash (Clear) |
-| `Super + F8` / `Super + Shift + F8` | Qaytish (Undo) / Oldinga (Redo) |
-| `Super + Ctrl + F9` | Chizmalarni yashirish / ko'rsatish (Visibility) |
-
-### 🎥 Ekran Yozish (Screen Recording)
-| Tugmalar | Vazifasi |
-|---|---|
-| `Super + Shift + V` | Ekran va mikrafon ovozini yozishni boshlash (`wf-record-start`) |
-| `Super + Shift + X` | Yozishni xavfsiz to'xtatish va saqlash (`wf-record-stop`) |
-> *Yozilgan videolar avtomatik ravishda `~/developer/navi/video/` papkasiga saqlanadi va xabar beriladi.*
-
-### 🔊 Ovoz va Yorqinlik
-| Tugmalar | Vazifasi |
-|---|---|
-| `Fn + Ovoz balandligi` | Ovozni oshirish / pasaytirish / o'chirish |
-| `Super + Shift + M` | Garnitura mikrafoni va ichki mikrafon o'rtasida almashish |
-| `Fn + Yorqinlik` | Ekran yorqinligini boshqarish (`brightnessctl`) |
+* **Sway WM ([sway/config](sway/config)):** Touchpad o‘chirilgan (`$mod+Shift+t` favqulodda yoqish), `wl-kbptr` (patch qilingan build) + `mode "mouse"` (`$mod+Mod1+g`), `mako` bildirishnomalar, `cliphist` + `wofi`, sichqonchasiz screenshotlar, `nmtui` / `bluetoothctl` / `audio-control` TUI oynalari, yengil `swaybar-status`, va to‘liq shpargalka (`$mod+F1` -> [KEYBINDINGS.md](KEYBINDINGS.md)).
+* **Terminal ([foot/foot.ini](foot/foot.ini), [tmux/.tmux.conf](tmux/.tmux.conf), [zsh/.zshrc](zsh/.zshrc)):** Foot avtomatik `tmux` bilan ochiladi (`Alt+v` — Vim Copy Mode, `Ctrl+a e` — scrollback `nvim -R` popup), Zsh Vi rejimi (`bindkey -v`, `Esc -> v` Neovim’da tahrirlash, `OSC-133`), hamda `Ctrl+Shift+s/e/g` (`pipe-visible`/`pipe-scrollback`/`pipe-command-output`).
+* **Neovim ([nvim/](nvim/)):** Neovim 0.12+ minimal sozlama (built-in `vim.lsp.completion` + `gc` commenting, pure-Lua statusline, `gitsigns.nvim`, `nvim-lint`, `conform.nvim`, `telescope.nvim`, `oil.nvim`, saqlangan C/clangd/GDB workflow).
+* **Brauzer & Hujjatlar & Telegram:** Firefox + [Tridactyl](tridactyl/tridactylrc), [Zathura](zathura/zathurarc) (PDF), `imv` (rasmlar), [Yazi](yazi/yazi.toml), Telegram Desktop ([telegram/shortcuts-custom.json](telegram/shortcuts-custom.json)) va terminal `tg` ([tg/conf.py.template](tg/conf.py.template)).
 
 ---
 
-## 📂 Papkalar Tuzilishi
+## 🛠️ Yangi noutbuk yoki toza Fedora o‘rnatishda tiklash
 
-```text
-dotfiles/
-├── foot/                  # Foot terminal sozlamalari (foot.ini)
-├── git/                   # Git (.gitconfig, .gitignore_global)
-├── gromit-mpx/            # Ekranga chizish sozlamalari (gromit-mpx.cfg)
-├── ideavim/               # WebStorm / IntelliJ IdeaVim (.ideavimrc)
-├── nvim/                  # Modulli Neovim konfiguratsiyasi (lazy.nvim, lsp, treesitter)
-│   ├── init.lua
-│   ├── lazy-lock.json
-│   └── lua/
-│       ├── live_server.lua
-│       └── plugins/       # colorscheme, editor, lsp, ui, treesitter
-├── psql/                  # PostgreSQL CLI sozlamalari (.psqlrc)
-├── scripts/               # Yordamchi skriptlar (~/.local/bin ga ulanadi)
-│   ├── auto-headphone-switch.sh  # Quloqchin ulanganda avtomatik tovush almashtirish
-│   ├── wf-record-start           # Ekranni yozishni boshlash
-│   ├── wf-record-stop            # Ekranni yozishni to'xtatish
-│   └── ws                        # WebStorm tezkor ishga tushirish skripti
-├── starship/              # Starship prompt (starship.toml)
-├── sway/                  # Sway WM konfiguratsiyasi va fon rasmi
-│   ├── config
-│   └── wallpaper.png
-├── tmux/                  # Tmux terminal multiplexer (.tmux.conf)
-├── wayscriber/            # Wayscriber chizish vositasi (config.toml)
-├── zsh/                   # Zsh va Powerlevel10k sozlamalari (.zshrc, .p10k.zsh)
-├── install.sh             # Barcha fayllarni avtomatik o'rnatuvchi skript
-└── README.md
+### 1-usul — To‘liq avtomatik tiklash (yangi Fedora uchun):
+```bash
+git clone git@github.com:EshpolatovM/dotfiles.git ~/developer/linux/dotfiles
+cd ~/developer/linux/dotfiles
+chmod +x bootstrap-fedora.sh install.sh
+./bootstrap-fedora.sh
+```
+Bu skript Fedora paketlarini o‘rnatadi, `wl-kbptr` ni `patches/wl-kbptr-null-xkb-guard.patch` bilan yig‘ib `~/.local/bin/wl-kbptr` ga qo‘yadi, `tg` va `prettier` ni o‘rnatadi, `./install.sh` orqali barcha symlinklarni va `~/.config/tg/conf.py` ni yaratadi, XDG standart ilovalarni belgilaydi hamda Neovim plagin/LSP/Treesitter’larni sinxronlaydi.
+
+### 2-usul — Faqat konfiguratsiyalarni ulash (paketlar bor bo‘lsa):
+```bash
+./install.sh
 ```
 
 ---
 
-## 🛠️ O'rnatish (Installation)
+## ⚠️ Git’ga kiritilmaydigan / qo‘lda bajariladigan qadamlar (yangi mashinada 1 marta)
 
-1. **Repozitoriyani klonlash:**
-   ```bash
-   git clone git@github.com:EshpolatovM/dotfiles.git ~/developer/linux/dotfiles
-   cd ~/developer/linux/dotfiles
-   ```
+1. **Zsh’ni asosiy shell qilish:** `chsh -s $(which zsh)`
+2. **`yazi` o‘rnatish** *(Fedora 44 rasmiy repolarida yo‘q)*: `cargo install --locked yazi-fm yazi-cli` yoki rasmiy GitHub release binar faylini `~/.local/bin/` ga qo‘yish.
+3. **Terminal Telegram (`tg`) login:** `tg login` (shaxsiy telefon raqam `PHONE` maxfiylik uchun Git’ga qo‘shilmagan; `tg/conf.py.template` esa avtomatik Linux sozlamalarini yaratadi).
+4. **Firefox Tridactyl:** `addons.mozilla.org` dan **Tridactyl** o‘rnating, keyin Firefox ichida `:nativeinstall` (bergan buyruqni terminalda ishga tushiring) va `:source` bajaring.
+5. **Telegram Desktop:** `Ctrl+Q` bilan qayta oching (`shortcuts-custom.json` yuklanishi uchun).
+6. **Sway / Shell yangilash:** `Super + Shift + c` (yoki `swaymsg reload`) va `exec zsh`.
 
-2. **O'rnatish skriptini ishga tushirish:**
-   ```bash
-   chmod +x install.sh
-   ./install.sh
-   ```
+---
 
-Skript barcha fayllarni `~/.config/`, `~/.local/bin/` va `~/` papkalariga xavfsiz holda (mavjud fayllarni `.bak` qilib zaxiralab) symlink orqali ulaydi.
-
-3. **O'zgarishlarni qo'llash:**
-   - Sway'ni qayta yuklash: `Super + Shift + c` yoki `swaymsg reload`
-   - Shell'ni yangilash: `exec zsh`
+To‘liq klaviatura tugmalari ro‘yxati: **[KEYBINDINGS.md](KEYBINDINGS.md)** (`Super + F1`).

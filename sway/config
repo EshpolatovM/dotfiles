@@ -4,7 +4,6 @@
 # Read `man 5 sway` for a complete reference.
 # Wayscriber daemon autostart
 exec wayscriber --daemon
-
 # Annotation overlay toggle with PrtSc
 bindsym Print exec wayscriber --daemon-toggle
 # Belgilangan maydonni tanlab olish (Shift + PrtSc)
@@ -23,33 +22,12 @@ set $up k
 set $right l
 # Your preferred terminal emulator
 set $term foot
-# Your preferred application launcher
-set $menu wmenu-run
-# Screen annotation (Gromit-MPX & SwayAnnotate Floating Toolbar)
-# Autostart daemon
-exec_always --no-startup-id gromit-mpx
-
-# Keybindings for annotation control
-bindsym $mod+F9 exec gromit-mpx --toggle
-bindsym $mod+Shift+F9 exec gromit-mpx --clear
-bindsym $mod+F8 exec gromit-mpx --undo
-bindsym $mod+Shift+F8 exec gromit-mpx --redo
-bindsym $mod+Ctrl+F9 exec gromit-mpx --visibility
-
-# Lightshot / Epic Pen Style Visual Floating Toolbar (Toggle via Super+grave or Alt+a)
-bindsym $mod+grave exec sway-annotate
-bindsym Mod1+a exec sway-annotate
-
+# Your preferred application launcher (wofi for .desktop apps; wmenu-run kept on $mod+Shift+d)
+set $menu wofi --show drun --insensitive
+bindsym $mod+Shift+d exec wmenu-run
 # Screen Recording (wf-recorder)
-bindsym $mod+Shift+v exec /home/miraziz/.local/bin/wf-record-start
-bindsym $mod+Shift+x exec /home/miraziz/.local/bin/wf-record-stop
-
-
-
-
-# Gromit-MPX window rules (Prevent tiling/stealing focus)
-for_window [app_id="^Gromit-mpx$" title="^Gromit-MPX"] floating enable, border none, sticky enable
-for_window [class="^Gromit-mpx$" title="^Gromit-MPX"] floating enable, border none, sticky enable
+bindsym $mod+Shift+v exec ~/.local/bin/wf-record-start
+bindsym $mod+Shift+x exec ~/.local/bin/wf-record-stop
 
 ### Output configuration
 #
@@ -64,12 +42,10 @@ output * bg ~/.config/sway/wallpaper.png fill
 
 ### Idle configuration
 #
-# Example configuration:
-#
-# exec swayidle -w \
-#          timeout 300 'swaylock -f -c 000000' \
-#          timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-#          before-sleep 'swaylock -f -c 000000'
+exec swayidle -w \
+         timeout 300 'swaylock -f -c 000000' \
+         timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+         before-sleep 'swaylock -f -c 000000'
 #
 # This will lock your screen after 300 seconds of inactivity, then turn off
 # your displays after another 300 seconds, and turn your screens back on when
@@ -90,6 +66,16 @@ input type:touchpad {
     middle_emulation enabled
 }
 
+# Permanently disable both ELAN touchpad/pointer devices by exact identifier
+# (Avoids disabling type:pointer so wl-kbptr virtual pointer continues working)
+input "1267:12821:ELAN0524:00_04F3:3215_Touchpad" {
+    events disabled
+}
+input "1267:12821:ELAN0524:00_04F3:3215_Mouse" {
+    events disabled
+}
+
+# Emergency toggle to re-enable touchpad (or run: swaymsg input type:touchpad events enabled)
 bindsym $mod+Shift+t input type:touchpad events toggle enabled disabled
 #
 # You can also configure each device individually.
@@ -106,7 +92,7 @@ bindsym $mod+Shift+t input type:touchpad events toggle enabled disabled
     bindsym $mod+Shift+q kill
 
     # Start your launcher
-    bindsym $mod+d exec $menu
+bindsym $mod+d exec $menu
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
@@ -256,6 +242,11 @@ bindsym $mod+c move position center
     # Special keys to adjust brightness via brightnessctl
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+    # Media playback keys (MPRIS via playerctl)
+    bindsym --locked XF86AudioPlay exec playerctl play-pause
+    bindsym --locked XF86AudioPause exec playerctl play-pause
+    bindsym --locked XF86AudioNext exec playerctl next
+    bindsym --locked XF86AudioPrev exec playerctl previous
     # Special key to take a screenshot with grim
    # bindsym Print exec grim
 
@@ -266,9 +257,8 @@ bindsym $mod+c move position center
 bar {
     position top
 
-    # When the status_command prints a new line to stdout, swaybar updates.
-    # The default just shows the current date and time.
-    status_command while date +'%Y-%m-%d %X'; do sleep 1; done
+    # Lightweight status script: touchpad state, network, volume, battery, time
+    status_command ~/.local/bin/swaybar-status
 
     tray_output none
 
@@ -279,24 +269,103 @@ bar {
     }
 }
 
+# ========================================================
+# KEYBOARD-ONLY WORKSTATION CONFIGURATION
+# ========================================================
+
+# 1. Focus and cursor hygiene (prevent accidental pointer focus/clutter)
+# Keep focus controlled strictly by keyboard; center cursor on focused container; hide idle cursor after 3s
+focus_follows_mouse no
+mouse_warping container
+seat * hide_cursor 3000
+
+# 2. Wayland notification daemon (mako) + keyboard control
+# Starts mako at login; dismiss last, dismiss all, or restore from history
+exec mako
+bindsym $mod+n exec makoctl dismiss
+bindsym $mod+Shift+n exec makoctl dismiss --all
+bindsym $mod+Ctrl+n exec makoctl restore
+
+# 3. Clipboard history (wl-paste + cliphist + wofi)
+# Stores text and image clipboard entries in background; $mod+y opens searchable picker
+# Uses full ~/.local/bin/cliphist path because Sway's default PATH excludes ~/.local/bin
+exec wl-paste --type text --watch ~/.local/bin/cliphist store
+exec wl-paste --type image --watch ~/.local/bin/cliphist store
+bindsym $mod+y exec ~/.local/bin/cliphist list | wofi --dmenu --insensitive --prompt "Clipboard" | ~/.local/bin/cliphist decode | wl-copy
+bindsym $mod+Shift+y exec ~/.local/bin/cliphist list | wofi --dmenu --insensitive --prompt "Delete clip" | ~/.local/bin/cliphist delete
+
+# 4. Pointer-free screenshots (active window, focused output, full screen, swappy edit)
+# Print remains bound to wayscriber; these bindings never invoke slurp/pointer
+bindsym $mod+p exec ~/.local/bin/screenshot window
+bindsym $mod+Shift+p exec ~/.local/bin/screenshot output
+bindsym $mod+Ctrl+p exec ~/.local/bin/screenshot full
+bindsym $mod+Mod1+p exec ~/.local/bin/screenshot edit-window
+
+# 5. Keyboard-driven pointer emulation (patched wl-kbptr with NULL keymap guard + Sway mouse mode)
+# --release ensures Super is released cleanly before wl-kbptr grabs keyboard input
+# $mod+g: active window; $mod+Shift+g: whole screen; $mod+Ctrl+g: two-step drag-and-drop
+bindsym --release $mod+g exec ~/.local/bin/wl-kbptr-sway-active-win
+bindsym --release $mod+Shift+g exec ~/.local/bin/wl-kbptr
+bindsym --release $mod+Ctrl+g exec ~/.local/bin/wl-kbptr-sway-active-win --drag
+
+# Fine-grained mouse mode: cursor movement, click, hold/release for drag, and scroll wheel
+mode "mouse" {
+    # Move cursor slowly (15px) or quickly with Shift (60px)
+    bindsym h seat seat0 cursor move -15 0
+    bindsym j seat seat0 cursor move 0 15
+    bindsym k seat seat0 cursor move 0 -15
+    bindsym l seat seat0 cursor move 15 0
+    bindsym Shift+h seat seat0 cursor move -60 0
+    bindsym Shift+j seat seat0 cursor move 0 60
+    bindsym Shift+k seat seat0 cursor move 0 -60
+    bindsym Shift+l seat seat0 cursor move 60 0
+
+    # Left click (s), middle click (d), right click (f)
+    bindsym s seat seat0 cursor press button1
+    bindsym --release s seat seat0 cursor release button1
+    bindsym d seat seat0 cursor press button2
+    bindsym --release d seat seat0 cursor release button2
+    bindsym f seat seat0 cursor press button3
+    bindsym --release f seat seat0 cursor release button3
+
+    # Toggle-hold left button for drag-and-drop without holding a key (v=grab, b=drop)
+    bindsym v seat seat0 cursor press button1
+    bindsym b seat seat0 cursor release button1
+
+    # Scroll wheel via X11 axis buttons (button4=up, button5=down, button6=left, button7=right)
+    bindsym e seat seat0 cursor press button4
+    bindsym --release e seat seat0 cursor release button4
+    bindsym r seat seat0 cursor press button5
+    bindsym --release r seat seat0 cursor release button5
+
+    # Jump cursor to target via wl-kbptr and return to mouse mode
+    bindsym a mode "default", exec '~/.local/bin/wl-kbptr-sway-active-win; swaymsg mode mouse'
+    bindsym Shift+a mode "default", exec '~/.local/bin/wl-kbptr; swaymsg mode mouse'
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+Mod1+g mode "mouse"
+
+# 6. Dedicated scratchpad terminal and floating TUI system controls
+# Float helper terminals in center; $mod+grave toggles scratchpad terminal; F1=cheatsheet, F2/F3/F4=Wi-Fi/BT/Audio
+for_window [app_id="float_term"] floating enable, resize set 950 620, move position center
+for_window [app_id="scratchpad_term"] floating enable, resize set 1100 700, move position center, move scratchpad
+bindsym $mod+grave exec ~/.local/bin/scratchpad-term
+bindsym $mod+F1 exec foot --app-id=float_term -e less -R ~/developer/linux/dotfiles/KEYBINDINGS.md
+bindsym $mod+F2 exec foot --app-id=float_term -e nmtui
+bindsym $mod+F3 exec foot --app-id=float_term -e bluetoothctl
+bindsym $mod+F4 exec foot --app-id=float_term -e ~/.local/bin/audio-control
+
+# 7. Session power menu and instant screen lock
+# $mod+x opens Lock/Suspend/Logout/Reboot/Shutdown menu; $mod+Ctrl+l locks immediately
+bindsym $mod+x exec ~/.local/bin/power-menu
+bindsym $mod+Ctrl+l exec swaylock -f -c 000000
+
 include /etc/sway/config.d/*
 
-# ==========================================
-# JETBRAINS (WEBSTORM / GOLAND) WINDOW RULES
-# ==========================================
-
-# Qalqib chiquvchi va dialog oynalarini avtomatik floating qilish
-for_window [class="^jetbrains-.+" title="win0"] floating enable
-for_window [class="^jetbrains-.+" title="Welcome to .+"] floating enable
-for_window [class="^jetbrains-.+" window_type="dialog"] floating enable
-for_window [class="^jetbrains-.+" window_type="menu"] floating enable
-
-# WebStorm ochilganda avtomatik 1-ish stoliga tushishi uchun
-assign [class="^jetbrains-webstorm"] workspace number 1
-assign [app_id="^jetbrains-webstorm"] workspace number 1
-
 # ========================================================
-# SWAY <-> WEBSTORM ADVANCED INTEGRATION RULES
+# SWAY <-> JETBRAINS (WEBSTORM / GOLAND) INTEGRATION RULES
 # ========================================================
 
 # 1. Asosiy WebStorm oynasi faqat 1-ish stolida ochilsin
@@ -313,7 +382,7 @@ for_window [class="^jetbrains-.+" title="^win[0-9]+$"] floating enable, border n
 # 3. Maxsus oynalar (Settings, Git Commit, Search Everywhere, File Dialogs)
 for_window [class="^jetbrains-.+" title="Settings"] floating enable, resize set 1000 700
 for_window [class="^jetbrains-.+" title="Commit"] floating enable, resize set 900 650
-for_window [class="^jetbrains-.+" title="Welcome to WebStorm"] floating enable
+for_window [class="^jetbrains-.+" title="Welcome to .+"] floating enable
 for_window [class="^jetbrains-.+" title="Branches"] floating enable
 for_window [class="^jetbrains-.+" title="Rename"] floating enable
 
