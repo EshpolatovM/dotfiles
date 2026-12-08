@@ -278,10 +278,11 @@ bindsym $mod+Ctrl+n exec makoctl restore
 
 # 3. Clipboard history (wl-paste + cliphist + wofi)
 # Stores text and image clipboard entries in background; $mod+y opens searchable picker
-exec wl-paste --type text --watch cliphist store
-exec wl-paste --type image --watch cliphist store
-bindsym $mod+y exec cliphist list | wofi --dmenu --insensitive --prompt "Clipboard" | cliphist decode | wl-copy
-bindsym $mod+Shift+y exec cliphist list | wofi --dmenu --insensitive --prompt "Delete clip" | cliphist delete
+# Uses full ~/.local/bin/cliphist path because Sway's default PATH excludes ~/.local/bin
+exec wl-paste --type text --watch ~/.local/bin/cliphist store
+exec wl-paste --type image --watch ~/.local/bin/cliphist store
+bindsym $mod+y exec ~/.local/bin/cliphist list | wofi --dmenu --insensitive --prompt "Clipboard" | ~/.local/bin/cliphist decode | wl-copy
+bindsym $mod+Shift+y exec ~/.local/bin/cliphist list | wofi --dmenu --insensitive --prompt "Delete clip" | ~/.local/bin/cliphist delete
 
 # 4. Pointer-free screenshots (active window, focused output, full screen, swappy edit)
 # Print remains bound to wayscriber; these bindings never invoke slurp/pointer
