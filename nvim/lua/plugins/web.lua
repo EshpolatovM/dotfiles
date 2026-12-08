@@ -46,4 +46,46 @@ return {
       vim.list_extend(opts.servers, { "ts_ls", "tailwindcss", "html", "cssls" })
     end,
   },
+
+  -- Lightweight JS/TS linting via eslint_d (runs only when an ESLint config exists)
+  {
+    "mfussenegger/nvim-lint",
+    event = { "BufReadPost", "BufWritePost", "InsertLeave" },
+    config = function()
+      local lint = require("lint")
+      lint.linters_by_ft = {
+        javascript = { "eslint_d" },
+        typescript = { "eslint_d" },
+        javascriptreact = { "eslint_d" },
+        typescriptreact = { "eslint_d" },
+      }
+
+      local eslint_configs = {
+        "eslint.config.js",
+        "eslint.config.mjs",
+        "eslint.config.cjs",
+        "eslint.config.ts",
+        ".eslintrc",
+        ".eslintrc.js",
+        ".eslintrc.cjs",
+        ".eslintrc.json",
+        ".eslintrc.yml",
+        ".eslintrc.yaml",
+      }
+
+      vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+        group = vim.api.nvim_create_augroup("WebLintConfig", { clear = true }),
+        callback = function(ev)
+          local ft = vim.bo[ev.buf].filetype
+          if not lint.linters_by_ft[ft] or vim.fn.executable("eslint_d") ~= 1 then
+            return
+          end
+          local bufname = vim.api.nvim_buf_get_name(ev.buf)
+          if bufname ~= "" and vim.fs.root(bufname, eslint_configs) then
+            pcall(lint.try_lint)
+          end
+        end,
+      })
+    end,
+  },
 }

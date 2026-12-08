@@ -17,6 +17,8 @@ return {
         "html",
         "css",
         "json",
+        "sql",
+        "yaml",
         "markdown",
         "markdown_inline",
       }
@@ -61,6 +63,8 @@ return {
           "html",
           "css",
           "json",
+          "sql",
+          "yaml",
           "markdown",
         },
         callback = function(args)

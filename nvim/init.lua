@@ -128,10 +128,44 @@ vim.keymap.set("n", "<leader>t", toggle_terminal, { desc = "Toggle bottom termin
 -- Use Alt+Esc (or Ctrl+\ Ctrl+n) to exit terminal mode so plain Esc passes through to claude/yazi/lazygit
 vim.keymap.set("t", "<M-Esc>", [[<C-\><C-n>]], { desc = "Switch to normal mode from terminal" })
 
--- Bufferline Keybindings
-vim.keymap.set("n", "<Tab>", ":BufferLineCycleNext<CR>", { silent = true, desc = "Next open file" })
-vim.keymap.set("n", "<S-Tab>", ":BufferLineCyclePrev<CR>", { silent = true, desc = "Previous open file" })
+-- Built-in Buffer Keybindings (replaces bufferline.nvim)
+vim.keymap.set("n", "<Tab>", ":bnext<CR>", { silent = true, desc = "Next open file" })
+vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>", { silent = true, desc = "Previous open file" })
 vim.keymap.set("n", "<leader>x", ":bdelete<CR>", { silent = true, desc = "Close current buffer" })
+
+-- Minimal pure-Lua Statusline (Mode, File, Git, LSP, Diagnostics, Position)
+local mode_labels = {
+  n = "N",
+  no = "N-OP",
+  i = "I",
+  ic = "I",
+  v = "V",
+  V = "V-L",
+  ["\22"] = "V-B",
+  c = "C",
+  R = "R",
+  t = "T",
+}
+
+function _G.user_statusline()
+  local m = mode_labels[vim.api.nvim_get_mode().mode] or "N"
+  local branch = vim.b.gitsigns_head and (" [" .. vim.b.gitsigns_head .. "]") or ""
+
+  local clients = vim.lsp.get_clients({ bufnr = 0 })
+  local lsp_str = ""
+  if #clients > 0 then
+    lsp_str = " [" .. clients[1].name .. "]"
+  end
+
+  local err = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.ERROR })
+  local warn = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.WARN })
+  local diag = (err > 0 or warn > 0) and string.format(" E:%d W:%d", err, warn) or ""
+
+  return string.format(" [%s] %%f %%m%%r%s%%=%s%s  %%y  %%l:%%c  %%p%%%% ", m, branch, lsp_str, diag)
+end
+
+vim.opt.laststatus = 2
+vim.opt.statusline = "%!v:lua.user_statusline()"
 
 -- Manual Formatting Keymap & Command (:Format)
 vim.keymap.set({ "n", "v" }, "<leader>mp", function()

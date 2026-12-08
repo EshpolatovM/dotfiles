@@ -4,35 +4,23 @@ return {
     dependencies = {
       "williamboman/mason.nvim",
       "williamboman/mason-lspconfig.nvim",
-      "hrsh7th/nvim-cmp",
-      "hrsh7th/cmp-nvim-lsp",
-      "saadparwaiz1/cmp_luasnip",
-      "L3MON4D3/LuaSnip",
-      "rafamadriz/friendly-snippets",
     },
     opts = {
-      servers = { "clangd" },
+      -- Servers managed by Mason (clangd kept for C; bashls uses Fedora's /usr/bin/bash-language-server)
+      servers = { "clangd", "lua_ls", "marksman", "sqls" },
+      system_servers = { "bashls" },
     },
     config = function(_, opts)
-      local servers = (opts and opts.servers) or { "clangd" }
+      local mason_servers = (opts and opts.servers) or { "clangd" }
+      local system_servers = (opts and opts.system_servers) or {}
 
       require("mason").setup()
       require("mason-lspconfig").setup({
-        ensure_installed = servers,
+        ensure_installed = mason_servers,
         automatic_enable = true,
       })
 
-      local capabilities = vim.tbl_deep_extend(
-        "force",
-        vim.lsp.protocol.make_client_capabilities(),
-        require("cmp_nvim_lsp").default_capabilities()
-      )
-
-      -- Modern vim.lsp.config API (Neovim 0.11/0.12)
-      vim.lsp.config("*", {
-        capabilities = capabilities,
-      })
-
+      -- C/C++ LSP config (READ-ONLY: preserved verbatim)
       vim.lsp.config("clangd", {
         cmd = {
           "clangd",
@@ -44,18 +32,28 @@ return {
         },
       })
 
-      for _, server in ipairs(servers) do
+      -- Lua LSP configured for Neovim LuaJIT runtime
+      vim.lsp.config("lua_ls", {
+        settings = {
+          Lua = {
+            runtime = { version = "LuaJIT" },
+            workspace = {
+              checkThirdParty = false,
+              library = { vim.env.VIMRUNTIME },
+            },
+            telemetry = { enable = false },
+          },
+        },
+      })
+
+      for _, server in ipairs(mason_servers) do
+        vim.lsp.enable(server)
+      end
+      for _, server in ipairs(system_servers) do
         vim.lsp.enable(server)
       end
 
-      local cmp = require("cmp")
-      local has_luasnip, luasnip = pcall(require, "luasnip")
-
-      -- Load friendly-snippets via luasnip loader
-      pcall(function()
-        require("luasnip.loaders.from_vscode").lazy_load()
-      end)
-
+      -- Built-in Neovim 0.12 completion helpers (disabled in C/C++ buffers)
       local function is_before_closing_pair()
         local col = vim.api.nvim_win_get_cursor(0)[2]
         local line = vim.api.nvim_get_current_line()
@@ -72,47 +70,35 @@ return {
         return delimiters[next_char] or false
       end
 
-      cmp.setup({
-        snippet = {
-          expand = function(args)
-            if has_luasnip then
-              luasnip.lsp_expand(args.body)
-            end
-          end,
-        },
-        mapping = cmp.mapping.preset.insert({
-          ["<C-Space>"] = cmp.mapping.complete(),
-          ["<CR>"] = cmp.mapping.confirm({ select = true }),
-          ["<Tab>"] = cmp.mapping(function(fallback)
-            if is_before_closing_pair() then
-              vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Right>", true, true, true), "n", false)
-            else
-              fallback()
-            end
-          end, { "i", "s" }),
-          ["<S-Tab>"] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_prev_item()
-            elseif has_luasnip and luasnip.jumpable(-1) then
-              luasnip.jump(-1)
-            else
-              fallback()
-            end
-          end, { "i", "s" }),
-        }),
-        sources = cmp.config.sources({
-          { name = "nvim_lsp" },
-          { name = "luasnip" },
-        }),
-      })
+      vim.keymap.set("i", "<C-Space>", function()
+        local ft = vim.bo.filetype
+        if ft == "c" or ft == "cpp" then
+          return ""
+        end
+        vim.lsp.completion.get()
+        return ""
+      end, { expr = true, silent = true, desc = "Trigger built-in LSP completion" })
 
-      cmp.setup.filetype({ "c", "cpp" }, { enabled = false })
+      vim.keymap.set("i", "<Tab>", function()
+        local ft = vim.bo.filetype
+        if ft ~= "c" and ft ~= "cpp" and is_before_closing_pair() then
+          return "<Right>"
+        end
+        return "<Tab>"
+      end, { expr = true, silent = true, desc = "Skip closing pair (non-C/C++)" })
 
-      -- Buffer-local LSP Keymaps & Semantic Tokens
+      vim.keymap.set("i", "<CR>", function()
+        if vim.fn.pumvisible() ~= 0 and vim.fn.complete_info({ "selected" }).selected ~= -1 then
+          return "<C-y>"
+        end
+        return "<CR>"
+      end, { expr = true, silent = true, desc = "Accept selected completion or newline" })
+
+      -- Buffer-local LSP Keymaps, Built-in Completion (non-C), and Semantic Tokens
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
         callback = function(ev)
-          local opts = { buffer = ev.buf }
+          local key_opts = { buffer = ev.buf }
           local client = vim.lsp.get_client_by_id(ev.data.client_id)
 
           -- C / C++ uchun avtomatik takliflar, signature help va format-on-type ni o'chirish
@@ -129,6 +115,16 @@ return {
             if vim.lsp.completion then
               pcall(vim.lsp.completion.enable, false, client and client.id, ev.buf)
             end
+            vim.bo[ev.buf].omnifunc = ""
+            vim.bo[ev.buf].completefunc = ""
+            vim.bo[ev.buf].autocomplete = false
+          else
+            -- Enable built-in Neovim 0.12 LSP autocompletion for non-C/C++ buffers
+            vim.bo[ev.buf].completeopt = "menuone,noselect,popup"
+            vim.bo[ev.buf].autocomplete = true
+            if client and client:supports_method("textDocument/completion") then
+              vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+            end
           end
 
           -- Enable semantic tokens explicitly when supported
@@ -142,12 +138,12 @@ return {
             end
           end
 
-          vim.keymap.set("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "LSP: Definition" }))
-          vim.keymap.set("n", "gr", vim.lsp.buf.references, vim.tbl_extend("force", opts, { desc = "LSP: References" }))
-          vim.keymap.set("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "LSP: Hover" }))
-          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "LSP: Code action" }))
-          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, vim.tbl_extend("force", opts, { desc = "LSP: Rename" }))
-          vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, vim.tbl_extend("force", opts, { desc = "Diagnostic: Open float" }))
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", key_opts, { desc = "LSP: Definition" }))
+          vim.keymap.set("n", "gr", vim.lsp.buf.references, vim.tbl_extend("force", key_opts, { desc = "LSP: References" }))
+          vim.keymap.set("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", key_opts, { desc = "LSP: Hover" }))
+          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", key_opts, { desc = "LSP: Code action" }))
+          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, vim.tbl_extend("force", key_opts, { desc = "LSP: Rename" }))
+          vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, vim.tbl_extend("force", key_opts, { desc = "Diagnostic: Open float" }))
         end,
       })
     end,
