@@ -7,7 +7,7 @@ set -euo pipefail
 MODE="${1:-full}"
 DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$DIR"
-FILE="$DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
+FILE="$DIR/screenshot-${MODE}-$(date +%Y%m%d-%H%M%S).png"
 
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
