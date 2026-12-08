@@ -62,7 +62,7 @@ fi
 
 echo "[6/6] Syncing Neovim plugins, Mason LSPs/formatters, and Treesitter parsers..."
 nvim --headless "+Lazy! sync" +qa || true
-nvim --headless -c "MasonInstall lua-language-server stylua marksman eslint_d sqls" +qa || true
+nvim --headless -c "MasonInstall clang-format lua-language-server stylua marksman eslint_d sqls" +qa || true
 nvim --headless -c 'lua local ok, ts = pcall(require, "nvim-treesitter"); if ok and ts.install then ts.install({"sql", "yaml"}):wait(60000) end' +qa || true
 
 echo ""
