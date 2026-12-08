@@ -163,6 +163,7 @@
 ## 9. Terminal: Foot + Zsh Vi Mode + Tmux
 
 ### Foot (No Mouse Scroll & Copy):
+- `Ctrl+Shift+s`: Open **currently visible screen** (great inside `agy` / `claude` TUI!) in floating `nvim -R`
 - `Ctrl+Shift+e`: Open **entire scrollback** in floating `nvim -R` (`/` search, `v`/`yy` copy to clipboard, `q` close)
 - `Ctrl+Shift+g`: Open **last command output** in floating `nvim -R` (uses Zsh OSC-133)
 - `Ctrl+Shift+y`: Hint-copy visible URLs (`Ctrl+Shift+o` opens them)
