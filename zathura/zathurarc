@@ -1,0 +1,19 @@
+# Zathura PDF/document viewer configuration
+# All options verified from `man 5 zathurarc`
+
+# Copy selected text directly to Wayland/X clipboard (Ctrl+V pasteable)
+set selection-clipboard clipboard
+
+# Fit entire page in window on open (press 's' for width-fit, 'a' for best-fit)
+set adjust-open "best-fit"
+
+# Show search matches incrementally while typing after '/'
+set incremental-search true
+
+# Clean minimal statusbar and window title
+set statusbar-home-tilde true
+set window-title-basename true
+set font "JetBrainsMono Nerd Font 11"
+
+# Start in original colors; press Ctrl+r inside Zathura to toggle dark recolor mode
+set recolor false
