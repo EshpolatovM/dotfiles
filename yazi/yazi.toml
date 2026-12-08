@@ -1,0 +1,31 @@
+# Yazi terminal file manager configuration (yazi 26.9.1)
+# Maps text -> Neovim, PDF -> Zathura, Images -> imv
+
+[mgr]
+show_hidden = false
+sort_by = "natural"
+sort_dir_first = true
+
+[opener]
+# Open text files inside terminal Neovim (blocks Yazi until nvim exits)
+edit = [
+  { run = 'nvim "$@"', desc = "Neovim", block = true, for = "unix" },
+]
+# Open PDFs in Zathura detached from Yazi
+document = [
+  { run = 'zathura "$@"', desc = "Zathura", orphan = true, for = "unix" },
+]
+# Open images in imv detached from Yazi
+image = [
+  { run = 'imv "$@"', desc = "imv", orphan = true, for = "unix" },
+]
+
+[open]
+# Prepend rules before Yazi built-in defaults
+prepend_rules = [
+  { mime = "text/*", use = ["edit", "reveal"] },
+  { mime = "application/json", use = ["edit", "reveal"] },
+  { mime = "application/javascript", use = ["edit", "reveal"] },
+  { mime = "application/pdf", use = ["document", "reveal"] },
+  { mime = "image/*", use = ["image", "reveal"] },
+]

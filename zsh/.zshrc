@@ -259,6 +259,15 @@ fed() {
   file=$(fd --type f --hidden --follow --exclude .git --exclude node_modules 2>/dev/null | fzf --preview 'bat --style=numbers --color=always --line-range :500 {} 2>/dev/null') && ${EDITOR:-vi} "$file"
 }
 
+# Yazi shell wrapper (official docs): changes shell cwd to last visited directory on exit (q)
+y() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  command yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
 # Display open listening ports
 ports() {
   sudo ss -tulanp 2>/dev/null || ss -tulanp
