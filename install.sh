@@ -136,6 +136,18 @@ main() {
     fi
   done
 
+  if [ -f "$DOTFILES_DIR/tg/conf.py.template" ]; then
+    mkdir -p "$HOME/.config/tg"
+    if [ ! -f "$HOME/.config/tg/conf.py" ]; then
+      cp "$DOTFILES_DIR/tg/conf.py.template" "$HOME/.config/tg/conf.py"
+      log_success "Created ~/.config/tg/conf.py from template (run 'tg login' to set PHONE)"
+    elif ! grep -q "NOTIFY_CMD" "$HOME/.config/tg/conf.py"; then
+      printf "\n" >> "$HOME/.config/tg/conf.py"
+      cat "$DOTFILES_DIR/tg/conf.py.template" >> "$HOME/.config/tg/conf.py"
+      log_success "Appended Linux/Wayland defaults to existing ~/.config/tg/conf.py"
+    fi
+  fi
+
   # 6. Tmux & Psql
   if [ -f "$DOTFILES_DIR/tmux/.tmux.conf" ]; then
     log_info "Configuring Tmux..."

@@ -1,0 +1,10 @@
+# Terminal Telegram (`tg`) Linux / Wayland / Sway configuration template
+# Do NOT commit personal PHONE numbers to Git; `tg login` or manual PHONE = '+...' stays local in ~/.config/tg/conf.py
+
+NOTIFY_CMD = "notify-send -i {icon_path} -- {title} {msg}"
+LONG_MSG_CMD = "nvim + -c 'startinsert' {file_path}"
+EDITOR = "nvim"
+FILE_PICKER_CMD = "yazi --chooser-file={file_path}"
+URL_VIEW = "fzf | xargs -r xdg-open"
+COPY_CMD = "wl-copy"
+DEFAULT_OPEN = "xdg-open {file_path}"
