@@ -120,6 +120,21 @@ main() {
     link_file "$DOTFILES_DIR/foot/foot.ini" "$HOME/.config/foot/foot.ini"
   fi
 
+  # 5. Keyboard-Only Tools (wl-kbptr, mako, zathura, tridactyl, yazi)
+  log_info "Configuring Keyboard-Only Tools..."
+  for pair in \
+    "wl-kbptr/config:$HOME/.config/wl-kbptr/config" \
+    "mako/config:$HOME/.config/mako/config" \
+    "zathura/zathurarc:$HOME/.config/zathura/zathurarc" \
+    "tridactyl/tridactylrc:$HOME/.config/tridactyl/tridactylrc" \
+    "yazi/yazi.toml:$HOME/.config/yazi/yazi.toml"; do
+    local rel="${pair%%:*}"
+    local dest="${pair#*:}"
+    if [ -f "$DOTFILES_DIR/$rel" ]; then
+      link_file "$DOTFILES_DIR/$rel" "$dest"
+    fi
+  done
+
   # 6. Tmux & Psql
   if [ -f "$DOTFILES_DIR/tmux/.tmux.conf" ]; then
     log_info "Configuring Tmux..."

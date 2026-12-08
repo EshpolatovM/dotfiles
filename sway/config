@@ -336,10 +336,11 @@ mode "mouse" {
 bindsym $mod+Mod1+g mode "mouse"
 
 # 6. Dedicated scratchpad terminal and floating TUI system controls
-# Float helper terminals in center; $mod+grave toggles scratchpad terminal; F2/F3/F4 open Wi-Fi/BT/Audio
+# Float helper terminals in center; $mod+grave toggles scratchpad terminal; F1=cheatsheet, F2/F3/F4=Wi-Fi/BT/Audio
 for_window [app_id="float_term"] floating enable, resize set 950 620, move position center
 for_window [app_id="scratchpad_term"] floating enable, resize set 1100 700, move position center, move scratchpad
 bindsym $mod+grave exec ~/.local/bin/scratchpad-term
+bindsym $mod+F1 exec foot --app-id=float_term -e less -R ~/developer/linux/dotfiles/KEYBINDINGS.md
 bindsym $mod+F2 exec foot --app-id=float_term -e nmtui
 bindsym $mod+F3 exec foot --app-id=float_term -e bluetoothctl
 bindsym $mod+F4 exec foot --app-id=float_term -e ~/.local/bin/audio-control
