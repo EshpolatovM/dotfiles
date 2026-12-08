@@ -125,7 +125,8 @@ local function toggle_terminal()
 end
 
 vim.keymap.set("n", "<leader>t", toggle_terminal, { desc = "Toggle bottom terminal (12 rows)" })
-vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], { desc = "Switch to normal mode from terminal" })
+-- Use Alt+Esc (or Ctrl+\ Ctrl+n) to exit terminal mode so plain Esc passes through to claude/yazi/lazygit
+vim.keymap.set("t", "<M-Esc>", [[<C-\><C-n>]], { desc = "Switch to normal mode from terminal" })
 
 -- Bufferline Keybindings
 vim.keymap.set("n", "<Tab>", ":BufferLineCycleNext<CR>", { silent = true, desc = "Next open file" })

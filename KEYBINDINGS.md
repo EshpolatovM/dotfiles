@@ -177,7 +177,11 @@
 - `Esc` -> `v`: Edit current command line in **Neovim**
 - `Ctrl+a` / `Ctrl+e` (in Insert mode), `Ctrl+Space` (accept autosuggestion), `Ctrl+r` / `Ctrl+t` / `Alt+c` (`fzf`)
 
-### Tmux (`Ctrl+a` prefix):
+### Tmux (`Ctrl+a` prefix, auto-starts in Foot):
 - `Alt+v` (no prefix!) or `Ctrl+a [`: Enter **Vi Copy Mode** (`hjkl`, `Ctrl+u/d`, `/`, `v` select, `y` copy via `wl-copy`)
 - `Ctrl+a e`: Open pane scrollback in floating `nvim -R` popup
-- `Ctrl+a |` / `Ctrl+a -`: Split horizontal / vertical | `Alt+hjkl`: Switch panes | `Ctrl+a H/J/K/L`: Resize panes
+- `Ctrl+a c` / `Ctrl+a |` / `Ctrl+a -`: New window / Split horizontal / Split vertical in current directory
+- `Alt+hjkl`: Switch panes | `Ctrl+a H/J/K/L`: Resize panes
+
+### Neovim `:terminal` (`Space+t`):
+- `Alt+Esc` (or `Ctrl+\ Ctrl+n`): Switch to Normal mode (plain `Esc` passes through to `claude`/`yazi`/`lazygit`)
