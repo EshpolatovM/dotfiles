@@ -1,0 +1,81 @@
+diff -ruN a/tg/controllers.py b/tg/controllers.py
+--- a/tg/controllers.py	2026-12-08 23:30:14.336487075 +0500
++++ b/tg/controllers.py	2026-12-08 23:30:14.339043404 +0500
+@@ -1,6 +1,8 @@
+ import logging
+ import os
+ import shlex
++import shutil
++import subprocess
+ from collections.abc import Callable
+ from datetime import datetime
+ from functools import partial, wraps
+@@ -421,6 +423,57 @@
+         """Enter file path and send compressed image"""
+         self.send_file(self.tg.send_photo)
+ 
++    @bind(chat_handler, ["^V"])
++    @bind(msg_handler, ["^V", "sc"])
++    def send_clipboard_image(self) -> None:
++        """Send image from Wayland clipboard"""
++        chat_id = self.model.chats.id_by_index(self.model.current_chat)
++        if not chat_id:
++            return self.present_error("No chat selected")
++        if not shutil.which("wl-paste"):
++            return self.present_error("wl-paste is not installed")
++        try:
++            types_res = subprocess.run(
++                ["wl-paste", "--list-types"],
++                capture_output=True,
++                text=True,
++                timeout=2,
++            )
++            types = [t.strip() for t in types_res.stdout.splitlines() if t.strip()]
++            mime = next(
++                (t for t in ("image/png", "image/jpeg", "image/webp") if t in types),
++                None,
++            )
++            if not mime:
++                mime = next((t for t in types if t.startswith("image/")), None)
++            if not mime:
++                return self.present_info("No image in clipboard")
++            ext = mime.split("/", 1)[1].split(";", 1)[0]
++            if ext == "jpeg":
++                ext = "jpg"
++            clip_dir = os.path.join(config.FILES_DIR, "files")
++            os.makedirs(clip_dir, mode=0o700, exist_ok=True)
++            file_path = os.path.join(
++                clip_dir,
++                f"clipboard-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.{ext}",
++            )
++            img_res = subprocess.run(
++                ["wl-paste", "-t", mime],
++                capture_output=True,
++                timeout=5,
++            )
++            if img_res.returncode != 0 or not img_res.stdout:
++                return self.present_error("Failed to read image from clipboard")
++            fd = os.open(file_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
++            with os.fdopen(fd, "wb") as f:
++                f.write(img_res.stdout)
++        except Exception as exc:
++            log.exception("Failed to send clipboard image")
++            return self.present_error(f"Clipboard error: {exc}")
++
++        self.tg.send_photo(file_path, chat_id)
++        self.present_info("Clipboard image sent")
++
+     @bind(msg_handler, ["sa"])
+     def send_audio(self) -> None:
+         """Enter file path and send as audio"""
+diff -ruN a/tg/views.py b/tg/views.py
+--- a/tg/views.py	2026-12-08 23:30:14.336580755 +0500
++++ b/tg/views.py	2026-12-08 23:30:14.339889762 +0500
+@@ -29,6 +29,7 @@
+     "sa",
+     "sv",
+     "sn",
++    "sc",
+     "ns",
+     "ng",
+     "bp",

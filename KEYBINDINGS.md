@@ -149,7 +149,7 @@
 - **Mouse-less actions inside a chat** (`Reply`, `Forward`, `React`, `Copy`, `Attach`):
   - `$mod+g` (`wl-kbptr`) -> point at message -> `h` (right-click) -> `Up/Down` + `Enter` in context menu
   - Scroll messages: `$mod+Mod1+g` (`mode "mouse"`) -> `e` (up) / `r` (down)
-- **Full Vim alternative (`tg` in terminal):** Run `tg` in Foot (`j/k`, `J/K`, `G`, `r` reply, `p` forward, `y` yank, `i/a` write, `I/A` edit in `nvim`, `sd/sp/sv` send files, `?` help)
+- **Full Vim alternative (`tg` in terminal):** Run `tg` in Foot (`j/k`, `J/K`, `G`, `r` reply, `p` forward, `y` yank, `i/a` write, `I/A` edit in `nvim`, `S` yazi picker, `sd/sp/sv` send files, `Ctrl+v` / `sc` send clipboard image, `?` help)
 
 ---
 

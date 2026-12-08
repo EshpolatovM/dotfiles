@@ -17,7 +17,7 @@ sudo dnf install -y \
   zathura zathura-pdf-mupdf imv \
   brightnessctl playerctl NetworkManager-tui bluez pipewire wireplumber \
   nodejs npm nodejs-bash-language-server shfmt ShellCheck \
-  python3-pip pipx git gcc gdb meson ninja-build cmake \
+  python3-pip pipx git gcc gdb meson ninja-build cmake patch \
   wayland-devel wayland-protocols-devel libxkbcommon-devel cairo-devel
 
 mkdir -p "$HOME/.local/bin"
@@ -38,6 +38,13 @@ install -m 755 "$BUILD_DIR/wl-kbptr/build/wl-kbptr" "$HOME/.local/bin/wl-kbptr"
 echo "[3/6] Installing CLI tools (tg via pipx, prettier via npm)..."
 if command -v pipx >/dev/null 2>&1; then
   pipx install tg || pipx upgrade tg || true
+  TG_PY="$HOME/.local/share/pipx/venvs/tg/bin/python"
+  if [ -x "$TG_PY" ]; then
+    TG_SITE="$("$TG_PY" -c 'import os, tg; print(os.path.dirname(os.path.dirname(tg.__file__)))')"
+    if [ -f "$TG_SITE/tg/controllers.py" ] && ! grep -q "send_clipboard_image" "$TG_SITE/tg/controllers.py"; then
+      patch -d "$TG_SITE" -p1 < "$DOTFILES_DIR/patches/tg-clipboard-image.patch"
+    fi
+  fi
 fi
 if command -v npm >/dev/null 2>&1 && ! command -v prettier >/dev/null 2>&1; then
   mkdir -p "$HOME/.npm-global"
