@@ -320,13 +320,14 @@ mode "mouse" {
     bindsym Shift+k seat seat0 cursor move 0 -60
     bindsym Shift+l seat seat0 cursor move 60 0
 
-    # Left click (s), middle click (d), right click (f)
+    # Left click (s), middle click (d), right click (f), double left click (x)
     bindsym s seat seat0 cursor press button1
     bindsym --release s seat seat0 cursor release button1
     bindsym d seat seat0 cursor press button2
     bindsym --release d seat seat0 cursor release button2
     bindsym f seat seat0 cursor press button3
     bindsym --release f seat seat0 cursor release button3
+    bindsym --no-repeat x exec 'swaymsg seat seat0 cursor press button1 && sleep 0.02 && swaymsg seat seat0 cursor release button1 && sleep 0.04 && swaymsg seat seat0 cursor press button1 && sleep 0.02 && swaymsg seat seat0 cursor release button1'
 
     # Toggle-hold left button for drag-and-drop without holding a key (v=grab, b=drop)
     bindsym v seat seat0 cursor press button1

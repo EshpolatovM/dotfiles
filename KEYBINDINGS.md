@@ -50,7 +50,7 @@
 
 ### Inside Sway `mouse` mode (`$mod+Mod1+g`):
 - `h / j / k / l`: Move cursor 15px (`Shift+hjkl` = 60px)
-- `s`: Left click | `d`: Middle click | `f`: Right click
+- `s`: Left click | `x`: Double left click | `d`: Middle click | `f`: Right click
 - `v` then move then `b`: **Drag-and-drop** (press & hold button1 -> move -> release)
 - `e` / `r`: Scroll Up / Scroll Down (`button4` / `button5`)
 - `a` / `Shift+a`: Jump via `wl-kbptr` (window / screen) and stay in `mouse` mode
