@@ -66,6 +66,16 @@ input type:touchpad {
     middle_emulation enabled
 }
 
+# Permanently disable both ELAN touchpad/pointer devices by exact identifier
+# (Avoids disabling type:pointer so wl-kbptr virtual pointer continues working)
+input "1267:12821:ELAN0524:00_04F3:3215_Touchpad" {
+    events disabled
+}
+input "1267:12821:ELAN0524:00_04F3:3215_Mouse" {
+    events disabled
+}
+
+# Emergency toggle to re-enable touchpad (or run: swaymsg input type:touchpad events enabled)
 bindsym $mod+Shift+t input type:touchpad events toggle enabled disabled
 #
 # You can also configure each device individually.

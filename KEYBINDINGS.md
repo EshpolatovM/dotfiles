@@ -41,7 +41,7 @@
 | `$mod+Shift+g` | `wl-kbptr` on entire screen |
 | `$mod+Ctrl+g` | `wl-kbptr` OpenCV target auto-detect in active window |
 | `$mod+Mod1+g` | Enter Sway `mouse` mode (fine move, drag, scroll) |
-| `$mod+Shift+t` | Emergency toggle touchpad (`enabled` / `disabled`) |
+| `$mod+Shift+t` | Emergency toggle touchpad (`enabled` / `disabled`; CLI: `swaymsg input type:touchpad events enabled`) |
 
 ### Inside `wl-kbptr` (`bisect` / `split` mode):
 - `Backspace`: Step back one selection
