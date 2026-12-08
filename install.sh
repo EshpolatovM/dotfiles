@@ -127,7 +127,8 @@ main() {
     "mako/config:$HOME/.config/mako/config" \
     "zathura/zathurarc:$HOME/.config/zathura/zathurarc" \
     "tridactyl/tridactylrc:$HOME/.config/tridactyl/tridactylrc" \
-    "yazi/yazi.toml:$HOME/.config/yazi/yazi.toml"; do
+    "yazi/yazi.toml:$HOME/.config/yazi/yazi.toml" \
+    "telegram/shortcuts-custom.json:$HOME/.local/share/TelegramDesktop/tdata/shortcuts-custom.json"; do
     local rel="${pair%%:*}"
     local dest="${pair#*:}"
     if [ -f "$DOTFILES_DIR/$rel" ]; then

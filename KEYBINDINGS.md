@@ -136,16 +136,20 @@
 
 ---
 
-## 7. Telegram Desktop (Official `shortcuts-default.json`)
+## 7. Telegram Desktop (Official `shortcuts-default.json` + Custom Vim-style `shortcuts-custom.json`)
 
-- `Ctrl+0`: Saved Messages | `Ctrl+1`: All Chats | `Ctrl+2..7`: Folders 1..6 | `Ctrl+8`: Last Folder | `Ctrl+9`: Archive
-- `Ctrl+Shift+Up` / `Ctrl+Shift+Down`: Previous / Next folder
-- `Alt+Up` / `Alt+Down` (or `Ctrl+PgUp/PgDn`): Previous / Next chat
-- `Ctrl+F`: Search chat | `Ctrl+J`: Contacts
-- `Ctrl+\`: Open chat menu (info/settings/members)
-- `Ctrl+O`: Attach file/photo (UNVERIFIED in `shortcuts-default.json`, test in app; fallback: `wl-kbptr` on clip icon)
-- `Up` (in empty box): Edit last sent message
-- `Ctrl+Up/Down` (message select), Reply, Forward, React: Not listed in `shortcuts-default.json` -> test `Up`/context menu key (`Menu`/`Shift+F10`) or use `$mod+g` (`wl-kbptr`) + `h` (right-click) on message.
+- **Custom Vim-style shortcuts** (active after restarting Telegram):
+  - `Alt+j` / `Alt+k`: Next / Previous chat
+  - `Ctrl+Alt+j` / `Ctrl+Alt+k`: Next / Previous folder
+  - `Alt+g` / `Alt+Shift+g`: First / Last chat
+  - `Alt+i` (or `Ctrl+\`): Open chat menu/info | `Alt+p`: Chat preview | `Alt+r`: Mark read | `Alt+a`: Archive | `Alt+s`: Scheduled
+- **Built-in:**
+  - `Ctrl+0`: Saved Messages | `Ctrl+1`: All Chats | `Ctrl+2..7`: Folders 1..6 | `Ctrl+8`: Last Folder | `Ctrl+9`: Archive
+  - `Ctrl+F`: Search chat | `Ctrl+J`: Contacts | `Up` (empty box): Edit last sent message | `Esc`: Back / Clear
+- **Mouse-less actions inside a chat** (`Reply`, `Forward`, `React`, `Copy`, `Attach`):
+  - `$mod+g` (`wl-kbptr`) -> point at message -> `h` (right-click) -> `Up/Down` + `Enter` in context menu
+  - Scroll messages: `$mod+Mod1+g` (`mode "mouse"`) -> `e` (up) / `r` (down)
+- **Full Vim alternative (`tg` in terminal):** Run `tg` in Foot (`j/k`, `J/K`, `G`, `r` reply, `p` forward, `y` yank, `i/a` write, `I/A` edit in `nvim`, `sd/sp/sv` send files, `?` help)
 
 ---
 
