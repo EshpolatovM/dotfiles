@@ -1,0 +1,48 @@
+# wl-kbptr configuration (Wayland Keyboard Pointer)
+# Default mode chain: coarse tile grid -> fine bisect precision
+
+[general]
+# Empty uses default key layout mapping; keep default to avoid layout mismatch
+home_row_keys=
+# Chain tile grid first, then bisect refinement (press g=left, h=right, b=middle, Enter/Space=move)
+modes=tile,bisect
+cancellation_status_code=0
+
+[mode_tile]
+label_color=#fffd
+label_select_color=#fd0d
+unselectable_bg_color=#2226
+selectable_bg_color=#0304
+selectable_border_color=#040c
+label_font_family=JetBrainsMono Nerd Font
+label_font_size=10 50% 100
+# Prioritize home-row letters first for faster two-hand typing
+label_symbols=asdfghjklqwertyuiopzxcvbnm
+
+[mode_floating]
+source=stdin
+label_color=#fffd
+label_select_color=#fd0d
+unselectable_bg_color=#2226
+selectable_bg_color=#1718
+selectable_border_color=#040c
+label_font_family=JetBrainsMono Nerd Font
+label_font_size=12 50% 100
+label_symbols=asdfghjklqwertyuiopzxcvbnm
+
+[mode_bisect]
+label_color=#fffd
+label_font_size=20
+label_font_family=JetBrainsMono Nerd Font
+label_padding=12
+pointer_size=20
+pointer_color=#e22d
+unselectable_bg_color=#2226
+even_area_bg_color=#0304
+even_area_border_color=#0408
+odd_area_bg_color=#0034
+odd_area_border_color=#0048
+history_border_color=#3339
+
+[mode_click]
+button=left

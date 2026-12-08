@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Toggle dedicated floating scratchpad Foot terminal; spawn if not running
+
+set -u
+
+if swaymsg -t get_tree | jq -e '.. | select(.app_id? == "scratchpad_term")' >/dev/null 2>&1; then
+  swaymsg '[app_id="scratchpad_term"] scratchpad show' >/dev/null
+else
+  foot --app-id=scratchpad_term &
+fi

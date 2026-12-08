@@ -22,8 +22,9 @@ set $up k
 set $right l
 # Your preferred terminal emulator
 set $term foot
-# Your preferred application launcher
-set $menu wmenu-run
+# Your preferred application launcher (wofi for .desktop apps; wmenu-run kept on $mod+Shift+d)
+set $menu wofi --show drun --insensitive
+bindsym $mod+Shift+d exec wmenu-run
 # Screen Recording (wf-recorder)
 bindsym $mod+Shift+v exec ~/.local/bin/wf-record-start
 bindsym $mod+Shift+x exec ~/.local/bin/wf-record-stop
@@ -231,6 +232,11 @@ bindsym $mod+c move position center
     # Special keys to adjust brightness via brightnessctl
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+    # Media playback keys (MPRIS via playerctl)
+    bindsym --locked XF86AudioPlay exec playerctl play-pause
+    bindsym --locked XF86AudioPause exec playerctl play-pause
+    bindsym --locked XF86AudioNext exec playerctl next
+    bindsym --locked XF86AudioPrev exec playerctl previous
     # Special key to take a screenshot with grim
    # bindsym Print exec grim
 
@@ -241,9 +247,8 @@ bindsym $mod+c move position center
 bar {
     position top
 
-    # When the status_command prints a new line to stdout, swaybar updates.
-    # The default just shows the current date and time.
-    status_command while date +'%Y-%m-%d %H:%M'; do sleep 30; done
+    # Lightweight status script: touchpad state, network, volume, battery, time
+    status_command ~/.local/bin/swaybar-status
 
     tray_output none
 
@@ -253,6 +258,96 @@ bar {
         inactive_workspace #32323200 #32323200 #5c5c5c
     }
 }
+
+# ========================================================
+# KEYBOARD-ONLY WORKSTATION CONFIGURATION
+# ========================================================
+
+# 1. Focus and cursor hygiene (prevent accidental pointer focus/clutter)
+# Keep focus controlled strictly by keyboard; center cursor on focused container; hide idle cursor after 3s
+focus_follows_mouse no
+mouse_warping container
+seat * hide_cursor 3000
+
+# 2. Wayland notification daemon (mako) + keyboard control
+# Starts mako at login; dismiss last, dismiss all, or restore from history
+exec mako
+bindsym $mod+n exec makoctl dismiss
+bindsym $mod+Shift+n exec makoctl dismiss --all
+bindsym $mod+Ctrl+n exec makoctl restore
+
+# 3. Clipboard history (wl-paste + cliphist + wofi)
+# Stores text and image clipboard entries in background; $mod+y opens searchable picker
+exec wl-paste --type text --watch cliphist store
+exec wl-paste --type image --watch cliphist store
+bindsym $mod+y exec cliphist list | wofi --dmenu --insensitive --prompt "Clipboard" | cliphist decode | wl-copy
+bindsym $mod+Shift+y exec cliphist list | wofi --dmenu --insensitive --prompt "Delete clip" | cliphist delete
+
+# 4. Pointer-free screenshots (active window, focused output, full screen, swappy edit)
+# Print remains bound to wayscriber; these bindings never invoke slurp/pointer
+bindsym $mod+p exec ~/.local/bin/screenshot window
+bindsym $mod+Shift+p exec ~/.local/bin/screenshot output
+bindsym $mod+Ctrl+p exec ~/.local/bin/screenshot full
+bindsym $mod+Mod1+p exec ~/.local/bin/screenshot edit-window
+
+# 5. Keyboard-driven pointer emulation (wl-kbptr + Sway mouse mode for drag & scroll)
+# $mod+g: active window (tile->bisect); $mod+Shift+g: whole screen; $mod+Ctrl+g: OpenCV target auto-detect
+bindsym $mod+g exec wl-kbptr-sway-active-win
+bindsym $mod+Shift+g exec wl-kbptr
+bindsym $mod+Ctrl+g exec wl-kbptr-sway-active-win -o modes=floating','click -o mode_floating.source=detect
+
+# Fine-grained mouse mode: cursor movement, click, hold/release for drag, and scroll wheel
+mode "mouse" {
+    # Move cursor slowly (15px) or quickly with Shift (60px)
+    bindsym h seat seat0 cursor move -15 0
+    bindsym j seat seat0 cursor move 0 15
+    bindsym k seat seat0 cursor move 0 -15
+    bindsym l seat seat0 cursor move 15 0
+    bindsym Shift+h seat seat0 cursor move -60 0
+    bindsym Shift+j seat seat0 cursor move 0 60
+    bindsym Shift+k seat seat0 cursor move 0 -60
+    bindsym Shift+l seat seat0 cursor move 60 0
+
+    # Left click (s), middle click (d), right click (f)
+    bindsym s seat seat0 cursor press button1
+    bindsym --release s seat seat0 cursor release button1
+    bindsym d seat seat0 cursor press button2
+    bindsym --release d seat seat0 cursor release button2
+    bindsym f seat seat0 cursor press button3
+    bindsym --release f seat seat0 cursor release button3
+
+    # Toggle-hold left button for drag-and-drop without holding a key (v=grab, b=drop)
+    bindsym v seat seat0 cursor press button1
+    bindsym b seat seat0 cursor release button1
+
+    # Scroll wheel via X11 axis buttons (button4=up, button5=down, button6=left, button7=right)
+    bindsym e seat seat0 cursor press button4
+    bindsym --release e seat seat0 cursor release button4
+    bindsym r seat seat0 cursor press button5
+    bindsym --release r seat seat0 cursor release button5
+
+    # Jump cursor to target via wl-kbptr and return to mouse mode
+    bindsym a mode "default", exec 'wl-kbptr-sway-active-win; swaymsg mode mouse'
+    bindsym Shift+a mode "default", exec 'wl-kbptr; swaymsg mode mouse'
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+Mod1+g mode "mouse"
+
+# 6. Dedicated scratchpad terminal and floating TUI system controls
+# Float helper terminals in center; $mod+grave toggles scratchpad terminal; F2/F3/F4 open Wi-Fi/BT/Audio
+for_window [app_id="float_term"] floating enable, resize set 950 620, move position center
+for_window [app_id="scratchpad_term"] floating enable, resize set 1100 700, move position center, move scratchpad
+bindsym $mod+grave exec ~/.local/bin/scratchpad-term
+bindsym $mod+F2 exec foot --app-id=float_term -e nmtui
+bindsym $mod+F3 exec foot --app-id=float_term -e bluetoothctl
+bindsym $mod+F4 exec foot --app-id=float_term -e ~/.local/bin/audio-control
+
+# 7. Session power menu and instant screen lock
+# $mod+x opens Lock/Suspend/Logout/Reboot/Shutdown menu; $mod+Ctrl+l locks immediately
+bindsym $mod+x exec ~/.local/bin/power-menu
+bindsym $mod+Ctrl+l exec swaylock -f -c 000000
 
 include /etc/sway/config.d/*
 

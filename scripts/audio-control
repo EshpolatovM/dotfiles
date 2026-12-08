@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Keyboard-driven PipeWire/WirePlumber audio controller (wpctl + fzf)
+# Replacement for pulsemixer (unavailable in Fedora 44 repos)
+
+set -u
+
+while true; do
+  clear
+  echo "=== WirePlumber Audio Control (Keyboard Only) ==="
+  echo ""
+  wpctl status | sed -n '/Audio/,/Video/p'
+  echo ""
+  echo "Actions: [1] +5%  [2] -5%  [3] Toggle Mute  [4] Mic Mute  [5] Switch Sink  [6] Switch Source  [q] Quit"
+  printf "Choice: "
+  read -r -n 1 key
+  echo ""
+  case "$key" in
+    1) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ ;;
+    2) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+    3) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    4) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    5)
+      id=$(wpctl status | awk '/Sinks:/,/Sources:/' | grep -E '^\s*[│├└* ]+[0-9]+\.' | fzf --prompt="Default Sink > " | grep -oE '[0-9]+' | head -n 1)
+      [ -n "${id:-}" ] && wpctl set-default "$id"
+      ;;
+    6)
+      id=$(wpctl status | awk '/Sources:/,/Filters:/' | grep -E '^\s*[│├└* ]+[0-9]+\.' | fzf --prompt="Default Source > " | grep -oE '[0-9]+' | head -n 1)
+      [ -n "${id:-}" ] && wpctl set-default "$id"
+      ;;
+    q|Q) exit 0 ;;
+  esac
+done

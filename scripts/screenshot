@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Keyboard-only screenshot helper for Sway (no mouse/slurp required)
+# Usage: screenshot <window|output|full|edit-window>
+
+set -euo pipefail
+
+MODE="${1:-full}"
+DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$DIR"
+FILE="$DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send "Screenshot" "$1"
+  fi
+}
+
+get_focused_rect() {
+  swaymsg -t get_tree | jq -r '.. | select(.focused? == true) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' | head -n 1
+}
+
+get_focused_output() {
+  swaymsg -t get_outputs | jq -r '.[] | select(.focused == true) | .name' | head -n 1
+}
+
+case "$MODE" in
+  window)
+    rect="$(get_focused_rect)"
+    [ -n "$rect" ] || { notify "No focused window found"; exit 1; }
+    grim -g "$rect" - | tee "$FILE" | wl-copy
+    notify "Focused window saved & copied: $(basename "$FILE")"
+    ;;
+  output)
+    out="$(get_focused_output)"
+    [ -n "$out" ] || { notify "No focused output found"; exit 1; }
+    grim -o "$out" - | tee "$FILE" | wl-copy
+    notify "Output ($out) saved & copied: $(basename "$FILE")"
+    ;;
+  full)
+    grim - | tee "$FILE" | wl-copy
+    notify "Full screen saved & copied: $(basename "$FILE")"
+    ;;
+  edit-window)
+    rect="$(get_focused_rect)"
+    [ -n "$rect" ] || { notify "No focused window found"; exit 1; }
+    grim -g "$rect" - | swappy -f - -o "$FILE"
+    ;;
+  *)
+    echo "Usage: $0 {window|output|full|edit-window}" >&2
+    exit 1
+    ;;
+esac

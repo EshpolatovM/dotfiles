@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Keyboard-driven session power menu via wofi --dmenu
+
+set -euo pipefail
+
+choice=$(printf "Lock\nSuspend\nLogout (Exit Sway)\nReboot\nShutdown" | wofi --dmenu --insensitive --prompt "Session")
+
+case "$choice" in
+  "Lock")
+    swaylock -f -c 000000
+    ;;
+  "Suspend")
+    swaylock -f -c 000000 &
+    sleep 0.5
+    systemctl suspend
+    ;;
+  "Logout (Exit Sway)")
+    swaymsg exit
+    ;;
+  "Reboot")
+    systemctl reboot
+    ;;
+  "Shutdown")
+    systemctl poweroff
+    ;;
+esac

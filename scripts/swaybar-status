@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Lightweight swaybar status loop (low memory, no external daemon needed)
+# Displays: Touchpad state | Active Network | Audio Volume | Battery | Date & Time
+
+set -u
+
+while true; do
+  # 1. Touchpad enabled/disabled state via swaymsg (fallback to '?')
+  tp_state="?"
+  if command -v swaymsg >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+    tp_raw=$(swaymsg -t get_inputs 2>/dev/null | jq -r '[.[] | select(.type == "touchpad")][0].libinput.send_events // empty' 2>/dev/null)
+    if [ "$tp_raw" = "enabled" ]; then
+      tp_state="ON"
+    elif [ "$tp_raw" = "disabled" ]; then
+      tp_state="OFF"
+    fi
+  fi
+
+  # 2. Active Wi-Fi or Ethernet connection via nmcli
+  net_str="DOWN"
+  if command -v nmcli >/dev/null 2>&1; then
+    active_conn=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | grep -v ':loopback$' | head -n 1 || true)
+    if [ -n "$active_conn" ]; then
+      net_str="${active_conn%%:*}"
+    fi
+  fi
+
+  # 3. Audio sink volume via wpctl (WirePlumber)
+  vol_str="N/A"
+  if command -v wpctl >/dev/null 2>&1; then
+    vol_raw=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)
+    if [ -n "$vol_raw" ]; then
+      pct=$(awk '{printf "%d%%", $2 * 100}' <<< "$vol_raw")
+      if grep -q "MUTED" <<< "$vol_raw"; then
+        vol_str="MUTE($pct)"
+      else
+        vol_str="$pct"
+      fi
+    fi
+  fi
+
+  # 4. Battery percentage and charging status from sysfs
+  bat_str="AC"
+  if [ -r /sys/class/power_supply/BAT1/capacity ]; then
+    bat_cap=$(cat /sys/class/power_supply/BAT1/capacity 2>/dev/null || echo "?")
+    bat_stat=$(cat /sys/class/power_supply/BAT1/status 2>/dev/null || echo "")
+    case "$bat_stat" in
+      Charging) bat_tag="+" ;;
+      Discharging) bat_tag="-" ;;
+      Full) bat_tag="=" ;;
+      *) bat_tag="" ;;
+    esac
+    bat_str="${bat_cap}%${bat_tag}"
+  fi
+
+  # 5. Date and time
+  now=$(date +'%Y-%m-%d %H:%M')
+
+  printf "TP:%s | NET:%s | VOL:%s | BAT:%s | %s\n" \
+    "$tp_state" "$net_str" "$vol_str" "$bat_str" "$now"
+  sleep 5
+done
