@@ -11,10 +11,17 @@ padding=10
 margin=10
 width=380
 height=140
-# Automatically expire normal notifications after 5 seconds
+# Automatically expire notifications after 5 seconds even if app sets timeout=0 (Telegram/notify-send)
 default-timeout=5000
+ignore-timeout=1
 # Keep up to 20 notifications in history for `makoctl restore`
 max-history=20
 history=1
 markup=1
 actions=1
+
+# Critical alerts stay visible until manually dismissed ($mod+n)
+[urgency=critical]
+ignore-timeout=0
+default-timeout=0
+border-color=#f38ba8
