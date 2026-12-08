@@ -4,7 +4,6 @@
 # Read `man 5 sway` for a complete reference.
 # Wayscriber daemon autostart
 exec wayscriber --daemon
-
 # Annotation overlay toggle with PrtSc
 bindsym Print exec wayscriber --daemon-toggle
 # Belgilangan maydonni tanlab olish (Shift + PrtSc)
@@ -82,7 +81,7 @@ bindsym $mod+Shift+t input type:touchpad events toggle enabled disabled
     bindsym $mod+Shift+q kill
 
     # Start your launcher
-    bindsym $mod+d exec $menu
+bindsym $mod+d exec $menu
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
