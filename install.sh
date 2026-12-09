@@ -149,6 +149,13 @@ main() {
     fi
   fi
 
+  # 5b. Terminal Telegram agent skill (Claude Code + Codex/opencode)
+  if [ -f "$DOTFILES_DIR/tg/skill/SKILL.md" ]; then
+    log_info "Installing terminal Telegram agent skill..."
+    link_file "$DOTFILES_DIR/tg/skill/SKILL.md" "$HOME/.claude/skills/tg/SKILL.md"
+    link_file "$DOTFILES_DIR/tg/skill/SKILL.md" "$HOME/.agents/skills/tg/SKILL.md"
+  fi
+
   # 6. Tmux & Psql
   if [ -f "$DOTFILES_DIR/tmux/.tmux.conf" ]; then
     log_info "Configuring Tmux..."

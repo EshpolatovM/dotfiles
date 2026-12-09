@@ -149,7 +149,11 @@
 - **Mouse-less actions inside a chat** (`Reply`, `Forward`, `React`, `Copy`, `Attach`):
   - `$mod+g` (`wl-kbptr`) -> point at message -> `h` (right-click) -> `Up/Down` + `Enter` in context menu
   - Scroll messages: `$mod+Mod1+g` (`mode "mouse"`) -> `e` (up) / `r` (down)
-- **Full Vim alternative (`tg` in terminal):** Run `tg` in Foot (`j/k`, `J/K`, `G`, `r` reply, `p` forward, `y` yank, `i/a` write, `I/A` edit in `nvim`, `S` yazi picker, `sd/sp/sv` send files, `Ctrl+v` / `sc` send clipboard image, `?` help)
+- **To‘liq Vim alternativasi — terminal `tg` (Foot/tmux):** to‘liq qo‘llanma [tg/README.md](tg/README.md). Asosiy tugmalar:
+  - Chatlar: `j/k`, `J/K`, `g`, `l`/`Enter` ochish, `u` read/unread, `m` mute, `p` pin, `/` qidirish, `ng`/`ns` yangi guruh/secret, `dd` o‘chirish/chiqish.
+  - Xabarlar: `j/k`, `J/K`, `G`, `Space`/`Ctrl+Space` belgilash, `y` yank, `p` forward, `r`/`R` reply, `i`/`a` yozish, `I`/`A` `nvim`da uzun xabar, `e` tahrirlash, `dd` o‘chirish.
+  - Yuborish: `S` fayl picker, `sd`/`sp`/`sv`/`sa`/`sn`, `Ctrl+V` yoki `sc` clipboard rasm *(patch)*, `v` ovozli xabar.
+  - Boshqa: `D` yuklab olish, `O` saqlash, `l` ochish, `o` URL, `u`/`c` info, `z` chat list, `[`/`]` chat almashtirish, `?` yordam, `q` chiqish.
 
 ---
 
