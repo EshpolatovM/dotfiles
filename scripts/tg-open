@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Unified media/document opener for terminal Telegram (`tg`) and CLI workflows.
+# Plays voice/audio in terminal mpv, videos in mpv, images in imv, PDFs in zathura,
+# and Markdown files in md-view (without raw backticks).
+set -euo pipefail
+
+if [ "$#" -lt 1 ]; then
+  exit 1
+fi
+
+FILE="$1"
+LOWER="$(printf '%s' "$FILE" | tr '[:upper:]' '[:lower:]')"
+
+case "$LOWER" in
+  *.oga|*.ogg|*.opus|*.mp3|*.m4a|*.aac|*.wav|*.flac)
+    exec mpv --no-video --force-window=no "$FILE"
+    ;;
+  *.mp4|*.mkv|*.webm|*.mov|*.avi|*.m4v|*.gif)
+    exec mpv "$FILE"
+    ;;
+  *.jpg|*.jpeg|*.png|*.webp|*.bmp|*.tiff|*.svg)
+    exec imv "$FILE"
+    ;;
+  *.pdf|*.djvu|*.epub)
+    exec zathura "$FILE"
+    ;;
+  *.md|*.markdown|*.mdx)
+    exec md-view "$FILE"
+    ;;
+  *.txt|*.log|*.json|*.yaml|*.yml|*.toml|*.conf|*.sh|*.py|*.c|*.h|*.cpp|*.rs|*.go|*.lua|*.nix)
+    exec nvim -R -c 'nnoremap q :q!<CR>' "$FILE"
+    ;;
+  *)
+    MIME=""
+    if command -v file >/dev/null 2>&1; then
+      MIME="$(file -b --mime-type "$FILE" 2>/dev/null || true)"
+    fi
+    case "$MIME" in
+      audio/*) exec mpv --no-video --force-window=no "$FILE" ;;
+      video/*) exec mpv "$FILE" ;;
+      image/*) exec imv "$FILE" ;;
+      application/pdf) exec zathura "$FILE" ;;
+      text/markdown|text/x-markdown) exec md-view "$FILE" ;;
+      text/*) exec nvim -R -c 'nnoremap q :q!<CR>' "$FILE" ;;
+      *) exec xdg-open "$FILE" ;;
+    esac
+    ;;
+esac

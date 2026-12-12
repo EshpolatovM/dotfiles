@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+# Clean terminal Markdown reader without raw backticks/syntax clutter.
+set -euo pipefail
+
+DUMP=0
+if [ "${1:-}" = "--dump" ]; then
+  DUMP=1
+  shift
+fi
+
+if [ "$#" -lt 1 ]; then
+  echo "Usage: md-view [--dump] <file.md>" >&2
+  exit 1
+fi
+
+FILE="$1"
+if [ ! -r "$FILE" ]; then
+  echo "Cannot read file: $FILE" >&2
+  exit 1
+fi
+
+# If launched from a purely GUI context (neither stdin nor stdout is a tty), open in foot.
+if [ "$DUMP" -eq 0 ] && [ ! -t 0 ] && [ ! -t 1 ] && [ -n "${WAYLAND_DISPLAY:-}" ] && command -v foot >/dev/null 2>&1; then
+  exec foot --app-id=float_term -e "$0" "$FILE"
+fi
+
+if [ "$DUMP" -eq 0 ] && command -v glow >/dev/null 2>&1; then
+  exec glow -p "$FILE"
+fi
+
+COLS="${COLUMNS:-$(tput cols 2>/dev/null || echo 88)}"
+[ "$COLS" -gt 100 ] && COLS=100
+
+render_md() {
+python3 - "$FILE" "$COLS" <<'PY'
+import re
+import sys
+import textwrap
+
+path = sys.argv[1]
+width = max(40, int(sys.argv[2]))
+
+RESET = "\033[0m"
+BOLD = "\033[1m"
+DIM = "\033[2m"
+ITALIC = "\033[3m"
+UNDER = "\033[4m"
+H1 = "\033[1;38;5;117m"
+H2 = "\033[1;38;5;151m"
+H3 = "\033[1;38;5;222m"
+CODE_INLINE = "\033[38;5;223;48;5;236m"
+CODE_BLOCK = "\033[38;5;252m"
+CODE_BORDER = "\033[38;5;242m"
+QUOTE = "\033[38;5;248m"
+BULLET = "\033[38;5;117m"
+LINK = "\033[4;38;5;117m"
+
+ANSI_RE = re.compile(r"\033\[[0-9;]*m")
+
+
+def visible_len(text: str) -> int:
+    return len(ANSI_RE.sub("", text))
+
+
+def render_inline(text: str) -> str:
+    # Protect inline code spans first (double or single backticks) without printing backticks
+    tokens = []
+    def stash_code(m):
+        idx = len(tokens)
+        tokens.append(f"{CODE_INLINE} {m.group(1).strip()} {RESET}")
+        return f"\x00CODE{idx}\x00"
+
+    text = re.sub(r"``([^`]+)``", stash_code, text)
+    text = re.sub(r"`([^`]+)`", stash_code, text)
+
+    # Images and links
+    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: f"{DIM}[image: {m.group(1) or m.group(2)}]{RESET}", text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: f"{LINK}{m.group(1)}{RESET} {DIM}({m.group(2)}){RESET}", text)
+
+    # Bold + italic, bold, italic, strikethrough
+    text = re.sub(r"\*\*\*([^*]+)\*\*\*", rf"{BOLD}{ITALIC}\1{RESET}", text)
+    text = re.sub(r"\*\*([^*]+)\*\*", rf"{BOLD}\1{RESET}", text)
+    text = re.sub(r"__([^_]+)__", rf"{BOLD}\1{RESET}", text)
+    text = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", rf"{ITALIC}\1{RESET}", text)
+    text = re.sub(r"(?<!\w)_([^_]+)_(?!\w)", rf"{ITALIC}\1{RESET}", text)
+    text = re.sub(r"~~([^~]+)~~", rf"{DIM}\1{RESET}", text)
+
+    for idx, val in enumerate(tokens):
+        text = text.replace(f"\x00CODE{idx}\x00", val)
+    return text
+
+with open(path, "r", encoding="utf-8", errors="replace") as f:
+    lines = f.read().splitlines()
+
+out = []
+in_code = False
+code_lang = ""
+
+for raw in lines:
+    stripped = raw.strip()
+
+    # Fenced code blocks (``` or ~~~) -> clean bordered block, no backticks
+    fence = re.match(r"^\s*(?:```|~~~)\s*(.*)$", raw)
+    if fence:
+        if not in_code:
+            in_code = True
+            code_lang = fence.group(1).strip()
+            label = f" {code_lang} " if code_lang else ""
+            bar = "─" * max(4, min(width - 4, 60) - len(label))
+            out.append(f"  {CODE_BORDER}┌─{label}{bar}{RESET}")
+        else:
+            in_code = False
+            code_lang = ""
+            out.append(f"  {CODE_BORDER}└{'─' * min(width - 3, 61)}{RESET}")
+        continue
+
+    if in_code:
+        out.append(f"  {CODE_BORDER}│{RESET} {CODE_BLOCK}{raw}{RESET}")
+        continue
+
+    if not stripped:
+        out.append("")
+        continue
+
+    # Horizontal rule
+    if re.match(r"^\s*(?:[-*_]\s*){3,}$", raw):
+        out.append(f"{DIM}{'─' * min(width, 72)}{RESET}")
+        continue
+
+    # Headings
+    h = re.match(r"^(#{1,6})\s+(.*)$", raw)
+    if h:
+        lvl = len(h.group(1))
+        title = render_inline(h.group(2).strip())
+        if lvl == 1:
+            out.append(f"\n{H1}{title}{RESET}")
+            out.append(f"{H1}{'═' * min(width, max(8, visible_len(title)))}{RESET}")
+        elif lvl == 2:
+            out.append(f"\n{H2}{title}{RESET}")
+            out.append(f"{DIM}{'─' * min(width, max(6, visible_len(title)))}{RESET}")
+        else:
+            out.append(f"\n{H3}{title}{RESET}")
+        continue
+
+    # Blockquote
+    q = re.match(r"^\s*>\s?(.*)$", raw)
+    if q:
+        out.append(f"  {CODE_BORDER}│{RESET} {QUOTE}{render_inline(q.group(1))}{RESET}")
+        continue
+
+    # Table separator row
+    if re.match(r"^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$", raw):
+        out.append(f"  {DIM}{'─' * min(width - 2, 70)}{RESET}")
+        continue
+
+    # Table row
+    if stripped.startswith("|") and stripped.endswith("|") and len(stripped) > 2:
+        cells = [render_inline(c.strip()) for c in stripped.strip("|").split("|")]
+        out.append("  " + f" {DIM}│{RESET} ".join(cells))
+        continue
+
+    # Task / bullet lists
+    task = re.match(r"^(\s*)[-*+]\s+\[([ xX])\]\s+(.*)$", raw)
+    if task:
+        indent = "  " * (len(task.group(1)) // 2)
+        mark = f"{H2}☑{RESET}" if task.group(2).lower() == "x" else f"{DIM}☐{RESET}"
+        out.append(f"{indent}  {mark} {render_inline(task.group(3))}")
+        continue
+
+    ul = re.match(r"^(\s*)[-*+]\s+(.*)$", raw)
+    if ul:
+        indent = "  " * (len(ul.group(1)) // 2)
+        out.append(f"{indent}  {BULLET}•{RESET} {render_inline(ul.group(2))}")
+        continue
+
+    ol = re.match(r"^(\s*)(\d+)\.\s+(.*)$", raw)
+    if ol:
+        indent = "  " * (len(ol.group(1)) // 2)
+        out.append(f"{indent}  {BULLET}{ol.group(2)}.{RESET} {render_inline(ol.group(3))}")
+        continue
+
+    # Normal paragraph wrapped cleanly before inline styling so ANSI codes never split
+    for wrapped in textwrap.wrap(raw, width=width, break_long_words=False, break_on_hyphens=False) or [raw]:
+        out.append(render_inline(wrapped))
+
+print("\n".join(out))
+PY
+}
+
+if [ "$DUMP" -eq 1 ] || [ ! -t 1 ]; then
+  render_md
+else
+  render_md | less -R -F -X
+fi

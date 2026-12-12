@@ -131,6 +131,7 @@ main() {
     "zathura/zathurarc:$HOME/.config/zathura/zathurarc" \
     "tridactyl/tridactylrc:$HOME/.config/tridactyl/tridactylrc" \
     "yazi/yazi.toml:$HOME/.config/yazi/yazi.toml" \
+    "mailcap:$HOME/.mailcap" \
     "clangd/config.yaml:$HOME/.config/clangd/config.yaml" \
     "telegram/shortcuts-custom.json:$HOME/.local/share/TelegramDesktop/tdata/shortcuts-custom.json"; do
     local rel="${pair%%:*}"

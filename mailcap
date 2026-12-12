@@ -1,0 +1,7 @@
+audio/*; mpv --no-video --force-window=no %s
+video/*; mpv %s
+image/*; imv %s
+application/pdf; zathura %s
+text/markdown; md-view %s
+text/x-markdown; md-view %s
+text/*; tg-open %s

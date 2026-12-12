@@ -56,13 +56,13 @@ in
     nodejs go python3 pipx
     git gh lazygit neovim tmux
 
-    fzf zoxide eza ripgrep fd bat btop jq unzip wget curl less plocate fastfetch
+    fzf zoxide eza ripgrep fd bat btop jq unzip wget curl less plocate fastfetch file glow
     wl-clipboard cliphist
 
     foot wmenu mako
     swayidle swaylock wlopm xwayland
     river-classic waybar fuzzel
-    grim slurp swappy wf-recorder wayscriber
+    grim slurp swappy wf-recorder wayscriber ffmpeg
     brightnessctl pamixer playerctl pavucontrol
     wlr-randr libnotify wtype
 
@@ -103,6 +103,7 @@ in
       ".config/wayscriber/config.toml".source = link "wayscriber/config.toml";
       ".config/clangd/config.yaml".source = link "clangd/config.yaml";
       ".config/tridactyl/tridactylrc".source = link "tridactyl/tridactylrc";
+      ".mailcap".source = link "mailcap";
 
       ".config/nvim/init.lua".source = link "nvim/init.lua";
       ".config/nvim/lazy-lock.json".source = link "nvim/lazy-lock.json";

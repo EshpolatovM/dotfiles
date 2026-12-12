@@ -7,6 +7,11 @@ sort_by = "natural"
 sort_dir_first = true
 
 [opener]
+# Clean Markdown reader view without raw syntax (press O in Yazi to edit in Neovim)
+markdown = [
+  { run = 'md-view "$@"', desc = "Markdown Reader (md-view)", block = true, for = "unix" },
+  { run = 'nvim "$@"', desc = "Edit in Neovim", block = true, for = "unix" },
+]
 # Open text files inside terminal Neovim (blocks Yazi until nvim exits)
 edit = [
   { run = 'nvim "$@"', desc = "Neovim", block = true, for = "unix" },
@@ -23,6 +28,9 @@ image = [
 [open]
 # Prepend rules before Yazi built-in defaults
 prepend_rules = [
+  { url = "*.md", use = ["markdown", "edit", "reveal"] },
+  { url = "*.markdown", use = ["markdown", "edit", "reveal"] },
+  { mime = "text/markdown", use = ["markdown", "edit", "reveal"] },
   { mime = "text/*", use = ["edit", "reveal"] },
   { mime = "application/json", use = ["edit", "reveal"] },
   { mime = "application/javascript", use = ["edit", "reveal"] },
