@@ -1,6 +1,9 @@
 # Terminal Telegram (`tg`) Linux / Wayland / Sway configuration template
 # Do NOT commit personal PHONE numbers to Git; `tg login` or manual PHONE = '+...' stays local in ~/.config/tg/conf.py
 
+# Telegram login: uncomment PHONE, put your number in international format, then run `tg login`.
+# PHONE = "+998XXXXXXXXX"
+
 NOTIFY_CMD = "notify-send -i {icon_path} -- {title} {msg}"
 LONG_MSG_CMD = "nvim + -c 'startinsert' {file_path}"
 EDITOR = "nvim"

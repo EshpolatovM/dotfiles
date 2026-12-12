@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+# Toggle touchpad input events in River (Super+Shift+T)
+set -eu
+
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/river-touchpad-disabled"
+
+set_touchpad_events() {
+  mode="$1"
+  found=0
+  devs="$(riverctl list-inputs 2>/dev/null | awk 'tolower($1) ~ /^pointer-.*touchpad/ {print $1}')"
+  for dev in $devs; do
+    riverctl input "$dev" events "$mode"
+    found=1
+  done
+  if [ "$found" -eq 0 ]; then
+    riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad events "$mode" 2>/dev/null || true
+  fi
+}
+
+if [ -f "$STATE_FILE" ]; then
+  set_touchpad_events enabled
+  rm -f "$STATE_FILE"
+  command -v notify-send >/dev/null 2>&1 && notify-send "Touchpad" "Touchpad yoqildi"
+else
+  set_touchpad_events disabled
+  : > "$STATE_FILE"
+  command -v notify-send >/dev/null 2>&1 && notify-send "Touchpad" "Touchpad o'chirildi (Super+Shift+T bilan yoqing)"
+fi

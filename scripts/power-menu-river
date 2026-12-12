@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+choice=$(printf "Lock\nSuspend\nLogout (Exit River)\nReboot\nShutdown" | fuzzel --dmenu --prompt "Session> ")
+case "$choice" in
+  "Lock") swaylock -f -c 000000 ;;
+  "Suspend") swaylock -f -c 000000 & sleep 0.5; systemctl suspend ;;
+  "Logout (Exit River)") riverctl exit ;;
+  "Reboot") systemctl reboot ;;
+  "Shutdown") systemctl poweroff ;;
+esac

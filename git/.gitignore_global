@@ -1,9 +1,25 @@
+# OS & File Managers
 .DS_Store
 Thumbs.db
-*.log
-node_modules/
+.directory
+
+# Editors & IDEs
 .idea/
 .vscode/
 *.swp
-*.zip
+*.swo
+*~
+
+# Logs & Sensitive Env Files
+*.log
+.env
 .env.local
+.env.*.local
+
+# Dependencies & Virtual Environments
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/

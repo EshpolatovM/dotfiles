@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keyboard-only screenshot helper for Sway (no mouse/slurp required)
+# Keyboard-only screenshot helper for Sway and River (no mouse/slurp required)
 # Usage: screenshot <window|output|full|edit-window>
 
 set -euo pipefail
@@ -15,35 +15,71 @@ notify() {
   fi
 }
 
-get_focused_rect() {
+is_sway() {
+  [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1
+}
+
+get_sway_rect() {
   swaymsg -t get_tree | jq -r '.. | select(.focused? == true) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' | head -n 1
 }
 
-get_focused_output() {
+get_sway_output() {
   swaymsg -t get_outputs | jq -r '.[] | select(.focused == true) | .name' | head -n 1
+}
+
+get_river_output() {
+  if command -v wlr-randr >/dev/null 2>&1; then
+    wlr-randr 2>/dev/null | awk '/^[^ ]/ {name=$1} /Enabled: yes/ {print name; exit}'
+  fi
+}
+
+capture_river_output() {
+  local out
+  out="$(get_river_output || true)"
+  if [ -n "$out" ]; then
+    grim -o "$out" -
+  else
+    grim -
+  fi
 }
 
 case "$MODE" in
   window)
-    rect="$(get_focused_rect)"
-    [ -n "$rect" ] || { notify "No focused window found"; exit 1; }
-    grim -g "$rect" - | tee "$FILE" | wl-copy
-    notify "Focused window saved & copied: $(basename "$FILE")"
+    if is_sway; then
+      rect="$(get_sway_rect)"
+      [ -n "$rect" ] || { notify "No focused window found"; exit 1; }
+      grim -g "$rect" - | tee "$FILE" | wl-copy
+      notify "Focused window saved & copied: $(basename "$FILE")"
+    else
+      # River does not expose focused window geometry via IPC; capture active output.
+      capture_river_output | tee "$FILE" | wl-copy
+      notify "Active output saved & copied: $(basename "$FILE")"
+    fi
     ;;
   output)
-    out="$(get_focused_output)"
-    [ -n "$out" ] || { notify "No focused output found"; exit 1; }
-    grim -o "$out" - | tee "$FILE" | wl-copy
-    notify "Output ($out) saved & copied: $(basename "$FILE")"
+    if is_sway; then
+      out="$(get_sway_output)"
+      [ -n "$out" ] || { notify "No focused output found"; exit 1; }
+      grim -o "$out" - | tee "$FILE" | wl-copy
+      notify "Output ($out) saved & copied: $(basename "$FILE")"
+    else
+      out="$(get_river_output || true)"
+      capture_river_output | tee "$FILE" | wl-copy
+      notify "Output (${out:-default}) saved & copied: $(basename "$FILE")"
+    fi
     ;;
   full)
     grim - | tee "$FILE" | wl-copy
     notify "Full screen saved & copied: $(basename "$FILE")"
     ;;
   edit-window)
-    rect="$(get_focused_rect)"
-    [ -n "$rect" ] || { notify "No focused window found"; exit 1; }
-    grim -g "$rect" - | swappy -f - -o "$FILE"
+    if is_sway; then
+      rect="$(get_sway_rect)"
+      [ -n "$rect" ] || { notify "No focused window found"; exit 1; }
+      grim -g "$rect" - | swappy -f - -o "$FILE"
+    else
+      capture_river_output | swappy -f - -o "$FILE"
+    fi
     ;;
   *)
     echo "Usage: $0 {window|output|full|edit-window}" >&2

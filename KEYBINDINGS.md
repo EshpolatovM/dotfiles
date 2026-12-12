@@ -1,60 +1,49 @@
-# Keyboard-Only Sway Workstation — Cheat Sheet
+# Keyboard-Only River Workstation — Cheat Sheet
 
 > Open anytime with **`$mod+F1`** (`Super+F1`). (`$mod` = `Super/Win`, `CapsLock` = `Esc`)
 
 ---
 
-## 1. Sway Window & Workspace Management
+## 1. River Window & Tag Management
 
 | Key | Action |
 | :--- | :--- |
 | `$mod+Return` | Open Foot terminal |
-| `$mod+d` | App launcher (`wofi --show drun`) |
+| `$mod+d` | App launcher (`fuzzel --show drun`) |
 | `$mod+Shift+d` | Binary launcher (`wmenu-run`) |
 | `$mod+Shift+q` | Kill focused window |
 | `$mod+h / j / k / l` | Focus left / down / up / right (or arrow keys) |
-| `$mod+Shift+h / j / k / l` | Move window left / down / up / right |
-| `$mod+1..0` | Switch to workspace 1..10 |
-| `$mod+Shift+1..0` | Move window to workspace 1..10 |
-| `$mod+b` / `$mod+v` | Split horizontal / vertical |
-| `$mod+s` / `$mod+w` / `$mod+e` | Stacking / Tabbed / Toggle split layout |
+| `$mod+Shift+h / j / k / l` | Swap window left / down / up / right |
+| `$mod+1..9`, `$mod+0` | Focus tag 1..9 / all tags |
+| `$mod+Shift+1..0` | Move window to tag 1..9 / all tags |
+| `$mod+Ctrl+1..9` | Toggle tag 1..9 visibility |
+| `$mod+b` / `$mod+v` | `rivertile` main location left / top (`$mod+e` / `$mod+w` aliases) |
 | `$mod+f` | Fullscreen |
 | `$mod+Shift+space` | Toggle floating |
-| `$mod+space` | Toggle focus between tiling & floating |
-| `$mod+a` | Focus parent container |
-| `$mod+r` | Resize mode (`hjkl`, `Esc`/`Enter` to exit) |
+| `$mod+space` | Zoom focused window to main |
+| `$mod+a` | Focus next view |
+| `$mod+r` | Resize mode (`hjkl` / arrows, `Esc`/`Enter` to exit) |
 | `$mod+m` | Move floating window mode (`hjkl`, `Esc`/`Enter` to exit) |
-| `$mod+c` | Center floating window |
-| `$mod+Shift+minus` | Move window to scratchpad |
-| `$mod+minus` | Cycle scratchpad windows |
+| `$mod+Shift+minus` | Send window to scratchpad tag |
+| `$mod+minus` | Toggle scratchpad tag |
 | `$mod+grave` | Toggle dedicated scratchpad terminal |
-| `$mod+Shift+c` | Reload Sway config |
-| `$mod+Shift+e` | Exit Sway prompt |
+| `$mod+Shift+c` | Reload River config (`~/.config/river/init`) |
+| `$mod+Shift+e` | Exit River |
 
 ---
 
-## 2. Pointer Emulation (`wl-kbptr` + Sway `mouse` mode)
+## 2. Pointer Emulation (`wl-kbptr`)
 
 | Key | Action |
 | :--- | :--- |
-| `$mod+g` | `wl-kbptr` restricted to active window (`tile` -> `bisect`, patched crash-free build) |
-| `$mod+Shift+g` | `wl-kbptr` on entire screen |
-| `$mod+Ctrl+g` | `wl-kbptr --drag` (two-step click-and-drag in active window) |
-| `$mod+Mod1+g` | Enter Sway `mouse` mode (fine move, drag, scroll) |
-| `$mod+Shift+t` | Emergency toggle touchpad (`enabled` / `disabled`; CLI: `swaymsg input type:touchpad events enabled`) |
+| `$mod+g` | `wl-kbptr` (`tile` -> `bisect`, patched build) |
+| `$mod+Shift+t` | Toggle touchpad (`enabled` / `disabled`) |
 
-### Inside `wl-kbptr` (`bisect` / `split` mode):
+### Inside `wl-kbptr` (`bisect` mode):
+- `a / s / d / f` and `j / k / l / ;`: Narrow down sub-area
 - `Backspace`: Step back one selection
 - `Enter` or `Space`: Move cursor to red marker without clicking
 - `g`: Left click | `x`: Double left click | `h`: Right click | `b`: Middle click | `Esc`: Cancel
-
-### Inside Sway `mouse` mode (`$mod+Mod1+g`):
-- `h / j / k / l`: Move cursor 15px (`Shift+hjkl` = 60px)
-- `s`: Left click | `x`: Double left click | `d`: Middle click | `f`: Right click
-- `v` then move then `b`: **Drag-and-drop** (press & hold button1 -> move -> release)
-- `e` / `r`: Scroll Up / Scroll Down (`button4` / `button5`)
-- `a` / `Shift+a`: Jump via `wl-kbptr` (window / screen) and stay in `mouse` mode
-- `Esc` / `Return`: Exit `mouse` mode
 
 ---
 
@@ -62,7 +51,7 @@
 
 | Key | Action |
 | :--- | :--- |
-| `$mod+y` | Clipboard history picker (`cliphist` + `wofi`) |
+| `$mod+y` | Clipboard history picker (`cliphist` + `fuzzel`) |
 | `$mod+Shift+y` | Delete item from clipboard history |
 | `$mod+n` | Dismiss last notification (`makoctl dismiss`) |
 | `$mod+Shift+n` | Dismiss all notifications (`makoctl dismiss --all`) |
@@ -76,7 +65,7 @@
 | `$mod+Shift+v` / `$mod+Shift+x` | Start / Stop screen recording (`wf-record`) |
 | `$mod+F1` | Open this cheat sheet |
 | `$mod+F2` | Wi-Fi TUI (`nmtui`) |
-| `$mod+F3` | Bluetooth CLI (`bluetoothctl`) |
+| `$mod+F3` | Bluetooth TUI (`bluetui` / `bluetoothctl`) |
 | `$mod+F4` | Audio control TUI (`audio-control` via `wpctl`) |
 | `$mod+Ctrl+l` | Lock screen immediately (`swaylock`) |
 | `$mod+x` | Power menu (Lock / Suspend / Logout / Reboot / Shutdown) |
@@ -148,7 +137,6 @@
   - `Ctrl+F`: Search chat | `Ctrl+J`: Contacts | `Up` (empty box): Edit last sent message | `Esc`: Back / Clear
 - **Mouse-less actions inside a chat** (`Reply`, `Forward`, `React`, `Copy`, `Attach`):
   - `$mod+g` (`wl-kbptr`) -> point at message -> `h` (right-click) -> `Up/Down` + `Enter` in context menu
-  - Scroll messages: `$mod+Mod1+g` (`mode "mouse"`) -> `e` (up) / `r` (down)
 - **To‘liq Vim alternativasi — terminal `tg` (Foot/tmux):** to‘liq qo‘llanma [tg/README.md](tg/README.md). Asosiy tugmalar:
   - Chatlar: `j/k`, `J/K`, `g`, `l`/`Enter` ochish, `u` read/unread, `m` mute, `p` pin, `/` qidirish, `ng`/`ns` yangi guruh/secret, `dd` o‘chirish/chiqish.
   - Xabarlar: `j/k`, `J/K`, `G`, `Space`/`Ctrl+Space` belgilash, `y` yank, `p` forward, `r`/`R` reply, `i`/`a` yozish, `I`/`A` `nvim`da uzun xabar, `e` tahrirlash, `dd` o‘chirish.

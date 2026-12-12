@@ -1,0 +1,33 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "modules-left": ["river/tags"],
+  "modules-center": ["river/window"],
+  "modules-right": ["pulseaudio", "network", "battery", "clock"],
+  "river/tags": {
+    "num-tags": 9
+  },
+  "clock": {
+    "format": "{:%Y-%m-%d %H:%M}",
+    "tooltip": false
+  },
+  "battery": {
+    "format": "BAT:{capacity}%{icon}",
+    "format-charging": "BAT:{capacity}%+",
+    "format-plugged": "BAT:{capacity}%=",
+    "format-icons": ["", "", "", "", ""]
+  },
+  "network": {
+    "format-wifi": "NET:{essid}",
+    "format-ethernet": "NET:{ifname}",
+    "format-disconnected": "NET:DOWN",
+    "tooltip": false
+  },
+  "pulseaudio": {
+    "format": "VOL:{volume}%",
+    "format-muted": "VOL:MUTE({volume}%)",
+    "on-click": "pamixer -t",
+    "tooltip": false
+  }
+}

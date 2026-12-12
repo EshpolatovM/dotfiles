@@ -1,0 +1,17 @@
+unalias update install remove search 2>/dev/null
+
+alias update='sudo nixos-rebuild switch --flake ~/developer/linux/dotfiles/nix#nixos'
+alias search='nix search nixpkgs'
+
+install() { nix profile install "nixpkgs#$1"; }
+remove() { nix profile remove "$1"; }
+
+alias telegram='Telegram'
+alias ff='fastfetch'
+
+autoload -Uz vcs_info add-zsh-hook
+zstyle ':vcs_info:git:*' formats ' %F{244}(%b)%f'
+_vcs_precmd() { vcs_info }
+add-zsh-hook precmd _vcs_precmd
+setopt PROMPT_SUBST
+PROMPT='%F{white}%~%f${vcs_info_msg_0_} %(?.%F{white}.%F{red})%#%f '

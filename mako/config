@@ -2,11 +2,11 @@
 # Options verified from `man 5 mako`
 
 font=JetBrainsMono Nerd Font 11
-background-color=#1e1e2e
-text-color=#cdd6f4
-border-color=#89b4fa
-border-size=2
-border-radius=6
+background-color=#000000
+text-color=#cccccc
+border-color=#555555
+border-size=1
+border-radius=0
 padding=10
 margin=10
 width=380
@@ -24,4 +24,4 @@ actions=1
 [urgency=critical]
 ignore-timeout=0
 default-timeout=0
-border-color=#f38ba8
+border-color=#ff5555

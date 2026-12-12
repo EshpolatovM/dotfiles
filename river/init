@@ -1,0 +1,209 @@
+#!/bin/sh
+# River config - NixOS/River keyboard-only workstation
+# Dark monochrome, no animations, zero gaps.
+
+# --- variables ---
+mod="Mod4"
+term="foot"
+menu="fuzzel --show drun"
+
+# --- basics ---
+riverctl map normal Super Return spawn foot
+riverctl map normal Super D spawn "fuzzel --show drun"
+riverctl unmap normal Super G 2>/dev/null || true
+riverctl map -release normal Super G spawn "$HOME/.local/bin/wl-kbptr"
+riverctl map normal Super+Shift D spawn "wmenu-run"
+riverctl map normal Super+Shift Q close
+riverctl map normal Super+Shift E exit
+riverctl map normal Super+Shift C spawn "$HOME/.config/river/init"
+
+# --- focus (vim + arrows) ---
+riverctl map normal Super H focus-view left
+riverctl map normal Super J focus-view down
+riverctl map normal Super K focus-view up
+riverctl map normal Super L focus-view right
+riverctl map normal Super Left focus-view left
+riverctl map normal Super Down focus-view down
+riverctl map normal Super Up focus-view up
+riverctl map normal Super Right focus-view right
+
+# --- move views (swap) ---
+riverctl map normal Super+Shift H swap left
+riverctl map normal Super+Shift J swap down
+riverctl map normal Super+Shift K swap up
+riverctl map normal Super+Shift L swap right
+riverctl map normal Super+Shift Left swap left
+riverctl map normal Super+Shift Down swap down
+riverctl map normal Super+Shift Up swap up
+riverctl map normal Super+Shift Right swap right
+
+# --- zoom / focus cycle ---
+riverctl map normal Super Space zoom
+riverctl map normal Super A focus-view next
+
+# --- layout ---
+riverctl default-layout rivertile
+riverctl map normal Super B send-layout-cmd rivertile "main-location left"
+riverctl map normal Super V send-layout-cmd rivertile "main-location top"
+riverctl map normal Super E send-layout-cmd rivertile "main-location left"
+riverctl map normal Super W send-layout-cmd rivertile "main-location top"
+
+# --- fullscreen / float ---
+riverctl map normal Super F toggle-fullscreen
+riverctl map normal Super+Shift Space toggle-float
+
+# --- pointer (mouse) support for floating move/resize ---
+riverctl map-pointer normal Super BTN_LEFT move-view
+riverctl map-pointer normal Super BTN_RIGHT resize-view
+riverctl map-pointer normal Super BTN_MIDDLE toggle-float
+
+# --- scratchpad (river uses scratchpad tags) ---
+scratch_tag=$((1 << 20))
+scratch_term_tag=$((1 << 21))
+all_but_scratch_tags=$(( ((1 << 32) - 1) ^ scratch_tag ^ scratch_term_tag ))
+riverctl spawn-tagmask $all_but_scratch_tags
+riverctl map normal Super+Shift Minus set-view-tags $scratch_tag
+riverctl map normal Super Minus toggle-focused-tags $scratch_tag
+riverctl map normal Super grave spawn "$HOME/.local/bin/scratchpad-term"
+
+# --- tags 1-9 (workspaces) ---
+for i in $(seq 1 9); do
+    tags=$((1 << ($i - 1)))
+    riverctl map normal Super $i set-focused-tags $tags
+    riverctl map normal Super+Shift $i set-view-tags $tags
+    riverctl map normal Super+Control $i toggle-focused-tags $tags
+    riverctl map normal Super+Shift+Control $i toggle-view-tags $tags
+done
+all_tags=$(((1 << 32) - 1))
+riverctl map normal Super 0 set-focused-tags $all_tags
+riverctl map normal Super+Shift 0 set-view-tags $all_tags
+
+# --- resize mode ---
+riverctl declare-mode resize
+riverctl map normal Super R enter-mode resize
+riverctl map resize None H send-layout-cmd rivertile "main-ratio -0.02"
+riverctl map resize None L send-layout-cmd rivertile "main-ratio +0.02"
+riverctl map resize None K send-layout-cmd rivertile "main-count +1"
+riverctl map resize None J send-layout-cmd rivertile "main-count -1"
+riverctl map resize None Left send-layout-cmd rivertile "main-ratio -0.02"
+riverctl map resize None Right send-layout-cmd rivertile "main-ratio +0.02"
+riverctl map resize None Up send-layout-cmd rivertile "main-count +1"
+riverctl map resize None Down send-layout-cmd rivertile "main-count -1"
+riverctl map resize None Return enter-mode normal
+riverctl map resize None Escape enter-mode normal
+
+# --- move mode ---
+riverctl declare-mode move
+riverctl map normal Super M enter-mode move
+riverctl map move None H move left 100
+riverctl map move None J move down 100
+riverctl map move None K move up 100
+riverctl map move None L move right 100
+riverctl map move None Return enter-mode normal
+riverctl map move None Escape enter-mode normal
+
+# --- screenshots ---
+riverctl map normal None Print spawn 'wayscriber --daemon-toggle 2>/dev/null || grim -g "$(slurp)" - | wl-copy'
+riverctl map normal Shift Print spawn 'grim -g "$(slurp)" - | wl-copy'
+riverctl map normal Alt Print spawn 'grim ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png'
+riverctl map normal Super P spawn "$HOME/.local/bin/screenshot window"
+riverctl map normal Super+Shift P spawn "$HOME/.local/bin/screenshot output"
+riverctl map normal Super+Control P spawn "$HOME/.local/bin/screenshot full"
+riverctl map normal Super+Alt P spawn "$HOME/.local/bin/screenshot edit-window"
+
+# --- audio / brightness / media ---
+for mode in normal locked; do
+    riverctl map $mode None XF86AudioMute spawn 'pamixer -t'
+    riverctl map $mode None XF86AudioLowerVolume spawn 'pamixer -d 5'
+    riverctl map $mode None XF86AudioRaiseVolume spawn 'pamixer -i 5'
+    riverctl map $mode None XF86AudioMicMute spawn 'pamixer --default-source -t'
+    riverctl map $mode None XF86MonBrightnessDown spawn 'brightnessctl set 5%-'
+    riverctl map $mode None XF86MonBrightnessUp spawn 'brightnessctl set 5%+'
+    riverctl map $mode None XF86AudioPlay spawn 'playerctl play-pause'
+    riverctl map $mode None XF86AudioPause spawn 'playerctl play-pause'
+    riverctl map $mode None XF86AudioNext spawn 'playerctl next'
+    riverctl map $mode None XF86AudioPrev spawn 'playerctl previous'
+done
+
+# --- session / utilities ---
+riverctl map normal Super X spawn "$HOME/.local/bin/power-menu-river"
+riverctl map normal Super+Control L spawn 'swaylock -f -c 000000'
+riverctl map normal Super+Shift M spawn 'pactl set-source-port @DEFAULT_SOURCE@ analog-input-headset-mic || pactl set-source-port @DEFAULT_SOURCE@ analog-input-internal-mic'
+
+# --- notifications (mako) ---
+riverctl map normal Super N spawn 'makoctl dismiss'
+riverctl map normal Super+Shift N spawn 'makoctl dismiss --all'
+riverctl map normal Super+Control N spawn 'makoctl restore'
+
+# --- clipboard history (cliphist + fuzzel) ---
+riverctl map normal Super Y spawn "sh -c 'cliphist list | fuzzel --dmenu --prompt \"Clipboard> \" | cliphist decode | wl-copy'"
+riverctl map normal Super+Shift Y spawn "sh -c 'cliphist list | fuzzel --dmenu --prompt \"Delete clip> \" | cliphist delete'"
+
+# --- function keys / app launchers ---
+riverctl map normal Super F1 spawn "foot --app-id=float_term -e sh -c 'less -R ~/developer/linux/dotfiles/KEYBINDINGS.md'"
+riverctl map normal Super F2 spawn "foot --app-id=float_term -e nmtui"
+riverctl map normal Super F3 spawn "foot --app-id=float_term -e sh -c 'if command -v bluetui >/dev/null 2>&1; then exec bluetui; else exec bluetoothctl; fi'"
+riverctl map normal Super F4 spawn "foot --app-id=float_term -e $HOME/.local/bin/audio-control"
+riverctl map normal Super+Shift T spawn "sh \"$HOME/.local/bin/touchpad-toggle-river\""
+riverctl map normal Super+Shift V spawn "$HOME/.local/bin/wf-record-start"
+riverctl map normal Super+Shift X spawn "$HOME/.local/bin/wf-record-stop"
+
+# --- input ---
+riverctl set-repeat 45 220
+riverctl keyboard-layout -options "caps:escape" us
+riverctl focus-follows-cursor disabled
+riverctl set-cursor-warp on-focus-change
+riverctl hide-cursor timeout 3000
+riverctl hide-cursor when-typing enabled
+
+# touchpad: enable tap/natural scroll (Super+Shift+T toggles enabled/disabled)
+if [ -f "${XDG_RUNTIME_DIR:-/tmp}/river-touchpad-disabled" ]; then
+  riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad events disabled
+else
+  riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad events enabled
+fi
+riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad tap enabled
+riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad natural-scroll enabled
+riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad disable-while-typing enabled
+riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad middle-emulation enabled
+# generic fallback for any touchpad/pointer
+riverctl input pointer-* tap enabled
+riverctl input pointer-* natural-scroll enabled
+riverctl input pointer-* pointer-accel 0.0
+
+# --- appearance: dark monochrome, zero gaps, no animations ---
+riverctl background-color 0x000000
+riverctl border-width 1
+riverctl border-color-focused 0x5c6370
+riverctl border-color-unfocused 0x282c34
+riverctl border-color-urgent 0xe06c75
+riverctl xcursor-theme Adwaita 24
+
+# --- rules ---
+riverctl rule-add -app-id 'float_term' float
+riverctl rule-add -app-id 'float_term' dimensions 950 620
+riverctl rule-add -app-id 'pavucontrol' float
+riverctl rule-add -app-id 'nm-connection-editor' float
+riverctl rule-add -app-id 'blueman-manager' float
+riverctl rule-add -app-id 'scratchpad_term' float
+riverctl rule-add -app-id 'scratchpad_term' dimensions 1100 700
+riverctl rule-add -app-id 'scratchpad_term' tags $scratch_term_tag
+riverctl rule-add -title 'Open File' float
+riverctl rule-add -title 'Save File' float
+
+# --- autostart ---
+export XDG_CURRENT_DESKTOP=river
+export XDG_SESSION_DESKTOP=river
+export XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1
+export NIXOS_OZONE_WL=1
+
+riverctl spawn "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP"
+riverctl spawn mako
+riverctl spawn "sh -c 'pkill waybar; waybar'"
+riverctl spawn "sh -c 'wl-paste --type text --watch cliphist store'"
+riverctl spawn "sh -c 'wl-paste --type image --watch cliphist store'"
+riverctl spawn "sh -c 'pkill rivertile; rivertile -view-padding 0 -outer-padding 0'"
+
+# screen lock idle
+riverctl spawn 'swayidle -w timeout 300 "swaylock -f -c 000000" timeout 600 "wlopm --off *" resume "wlopm --on *" before-sleep "swaylock -f -c 000000"'

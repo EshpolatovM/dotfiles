@@ -101,12 +101,15 @@ main() {
     link_file "$DOTFILES_DIR/git/.gitignore_global" "$HOME/.gitignore_global"
   fi
 
-  # 3. Sway Window Manager & Annotation Tools
-  log_info "Configuring Sway WM & Screen Tools..."
-  mkdir -p "$HOME/.config/sway"
-  link_file "$DOTFILES_DIR/sway/config" "$HOME/.config/sway/config"
-  if [ -f "$DOTFILES_DIR/sway/wallpaper.png" ]; then
-    link_file "$DOTFILES_DIR/sway/wallpaper.png" "$HOME/.config/sway/wallpaper.png"
+  # 3. River Window Manager, Waybar & Annotation Tools
+  log_info "Configuring River WM, Waybar & Screen Tools..."
+  mkdir -p "$HOME/.config/river" "$HOME/.config/waybar"
+  link_file "$DOTFILES_DIR/river/init" "$HOME/.config/river/init"
+  if [ -f "$DOTFILES_DIR/waybar/config" ]; then
+    link_file "$DOTFILES_DIR/waybar/config" "$HOME/.config/waybar/config"
+  fi
+  if [ -f "$DOTFILES_DIR/waybar/style.css" ]; then
+    link_file "$DOTFILES_DIR/waybar/style.css" "$HOME/.config/waybar/style.css"
   fi
   if [ -f "$DOTFILES_DIR/wayscriber/config.toml" ]; then
     mkdir -p "$HOME/.config/wayscriber"
@@ -200,7 +203,7 @@ main() {
   fi
 
   log_success "All dotfiles successfully installed and linked!"
-  log_info "Reload your shell (exec zsh) or swaywm (swaymsg reload) to apply changes."
+  log_info "Reload your shell (exec zsh) or River (Super+Shift+c) to apply changes."
 }
 
 main "$@"

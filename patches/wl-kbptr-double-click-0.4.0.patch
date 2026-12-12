@@ -1,0 +1,87 @@
+diff -ruN a/src/main.c b/src/main.c
+--- a/src/main.c	2026-12-12 15:49:08.822556529 +0500
++++ b/src/main.c	2026-12-12 15:49:08.852557982 +0500
+@@ -665,19 +665,30 @@
+     wl_display_roundtrip(state->wl_display);
+ 
+     if (state->click != CLICK_NONE) {
+-        int btn = 271 + state->click;
++        int btn   = (state->click == CLICK_DOUBLE_LEFT_BTN) ? 272 : (271 + state->click);
++        int count = (state->click == CLICK_DOUBLE_LEFT_BTN) ? 2 : 1;
+ 
+-        zwlr_virtual_pointer_v1_button(
+-            virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_PRESSED
+-        );
+-        zwlr_virtual_pointer_v1_frame(virt_pointer);
+-        wl_display_roundtrip(state->wl_display);
+-
+-        zwlr_virtual_pointer_v1_button(
+-            virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_RELEASED
+-        );
+-        zwlr_virtual_pointer_v1_frame(virt_pointer);
+-        wl_display_roundtrip(state->wl_display);
++        for (int i = 0; i < count; i++) {
++            if (i > 0) {
++                usleep(40000);
++            }
++
++            zwlr_virtual_pointer_v1_button(
++                virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_PRESSED
++            );
++            zwlr_virtual_pointer_v1_frame(virt_pointer);
++            wl_display_roundtrip(state->wl_display);
++
++            if (count > 1) {
++                usleep(20000);
++            }
++
++            zwlr_virtual_pointer_v1_button(
++                virt_pointer, 0, btn, WL_POINTER_BUTTON_STATE_RELEASED
++            );
++            zwlr_virtual_pointer_v1_frame(virt_pointer);
++            wl_display_roundtrip(state->wl_display);
++        }
+     }
+ 
+     zwlr_virtual_pointer_v1_destroy(virt_pointer);
+diff -ruN a/src/mode_bisect.c b/src/mode_bisect.c
+--- a/src/mode_bisect.c	2026-12-12 15:49:08.822556529 +0500
++++ b/src/mode_bisect.c	2026-12-12 15:49:08.853558030 +0500
+@@ -448,6 +448,11 @@
+         }
+         return true;
+ 
++    case XKB_KEY_x:
++        state->click = CLICK_DOUBLE_LEFT_BTN;
++        enter_next_mode(state, ms->areas[ms->current]);
++        return false;
++
+     default:
+         if (ms->current + 1 >= BISECT_MAX_HISTORY) {
+             return false;
+diff -ruN a/src/mode_split.c b/src/mode_split.c
+--- a/src/mode_split.c	2026-12-12 15:49:08.822556529 +0500
++++ b/src/mode_split.c	2026-12-12 15:49:08.853558030 +0500
+@@ -290,6 +290,11 @@
+ 
+     case XKB_KEY_Down:
+         return split_mode_split(state, mode_state, SPLIT_DIR_DOWN);
++
++    case XKB_KEY_x:
++        state->click = CLICK_DOUBLE_LEFT_BTN;
++        enter_next_mode(state, ms->areas[ms->current]);
++        return false;
+     }
+ 
+     int matched_i = find_str(state->home_row, HOME_ROW_LEN_WITH_BTN, text);
+diff -ruN a/src/utils.h b/src/utils.h
+--- a/src/utils.h	2026-12-12 15:49:08.822556529 +0500
++++ b/src/utils.h	2026-12-12 15:49:08.852557982 +0500
+@@ -16,6 +16,7 @@
+     CLICK_LEFT_BTN,
+     CLICK_RIGHT_BTN,
+     CLICK_MIDDLE_BTN,
++    CLICK_DOUBLE_LEFT_BTN,
+ };
+ 
+ int max(int a, int b);

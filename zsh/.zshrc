@@ -1,12 +1,4 @@
 # ==============================================================================
-# Powerlevel10k Instant Prompt
-# Should stay close to the top of ~/.zshrc.
-# ==============================================================================
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
-# ==============================================================================
 # Environment & PATH Configuration
 # ==============================================================================
 export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:$HOME/.opencode/bin:$HOME/go/bin:$HOME/.cargo/bin:$PATH"
@@ -25,7 +17,7 @@ fi
 # Oh My Zsh & Custom Completions Configuration
 # ==============================================================================
 export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME=""
 
 # Additional completions (loaded before Oh My Zsh for single compinit optimization)
 if [ -d "$ZSH/custom/plugins/zsh-completions/src" ]; then
@@ -334,8 +326,6 @@ fi
 # ==============================================================================
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
-# ==============================================================================
-# Powerlevel10k Configuration (Must remain at the very end of ~/.zshrc)
-# ==============================================================================
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Added by Antigravity CLI installer
+export PATH="/home/miraziz/.local/bin:$PATH"
