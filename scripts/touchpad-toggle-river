@@ -1,28 +1,234 @@
 #!/usr/bin/env sh
-# Toggle touchpad input events in River (Super+Shift+T)
+# Manage laptop touchpad input events in River:
+# - Default (no args) or "toggle": manually toggle touchpad (Super+Shift+T)
+# - "watch": keep touchpad disabled unless Telegram Desktop window is focused
+# - "enable" / "disable" / "sync": explicit control
 set -eu
 
 STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/river-touchpad-disabled"
+PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/river-touchpad-watch.pid"
+
+get_touchpad_devices() {
+  riverctl list-inputs 2>/dev/null | awk '
+    /^pointer-/ {
+      devs[++n] = $1
+      if (tolower($1) ~ /touchpad/) {
+        split($1, parts, "-")
+        if (length(parts[2]) > 0 && length(parts[3]) > 0) {
+          vp[parts[2] "-" parts[3]] = 1
+        }
+        matched[$1] = 1
+      }
+    }
+    END {
+      for (i = 1; i <= n; i++) {
+        d = devs[i]
+        split(d, parts, "-")
+        key = parts[2] "-" parts[3]
+        if (matched[d] || vp[key]) {
+          print d
+        }
+      }
+    }
+  '
+}
 
 set_touchpad_events() {
   mode="$1"
   found=0
-  devs="$(riverctl list-inputs 2>/dev/null | awk 'tolower($1) ~ /^pointer-.*touchpad/ {print $1}')"
+  devs="$(get_touchpad_devices)"
   for dev in $devs; do
-    riverctl input "$dev" events "$mode"
+    riverctl input "$dev" events "$mode" 2>/dev/null || true
     found=1
   done
   if [ "$found" -eq 0 ]; then
     riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Touchpad events "$mode" 2>/dev/null || true
+    riverctl input pointer-1267-12821-ELAN0524:00_04F3:3215_Mouse events "$mode" 2>/dev/null || true
+  fi
+  if [ "$mode" = "disabled" ]; then
+    riverctl hide-cursor timeout 1 2>/dev/null || true
+    riverctl hide-cursor when-typing enabled 2>/dev/null || true
+    : > "$STATE_FILE"
+  else
+    riverctl hide-cursor timeout 0 2>/dev/null || true
+    riverctl hide-cursor when-typing disabled 2>/dev/null || true
+    rm -f "$STATE_FILE"
   fi
 }
 
-if [ -f "$STATE_FILE" ]; then
-  set_touchpad_events enabled
-  rm -f "$STATE_FILE"
-  command -v notify-send >/dev/null 2>&1 && notify-send "Touchpad" "Touchpad yoqildi"
-else
-  set_touchpad_events disabled
-  : > "$STATE_FILE"
-  command -v notify-send >/dev/null 2>&1 && notify-send "Touchpad" "Touchpad o'chirildi (Super+Shift+T bilan yoqing)"
-fi
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send "Touchpad" "$1" 2>/dev/null || true
+  fi
+}
+
+toggle_touchpad() {
+  if [ -f "$STATE_FILE" ]; then
+    set_touchpad_events enabled
+    notify "Touchpad yoqildi (Super+Shift+T bilan o'chiring)"
+  else
+    set_touchpad_events disabled
+    notify "Touchpad o'chirildi (Super+Shift+T bilan yoqing)"
+  fi
+}
+
+watch_telegram() {
+  if [ -f "$PID_FILE" ]; then
+    old_pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [ -n "$old_pid" ] && [ "$old_pid" != "$$" ] && kill -0 "$old_pid" 2>/dev/null; then
+      kill "$old_pid" 2>/dev/null || true
+    fi
+  fi
+
+  exec python3 - "$0" "$PID_FILE" "river-touchpad-watch" <<'EOF'
+import os
+import signal
+import socket
+import struct
+import subprocess
+import sys
+
+script_path, pid_file, _tag = sys.argv[1:4]
+TELEGRAM_APP_IDS = {"org.telegram.desktop", "telegramdesktop", "telegram-desktop"}
+ACTIVATED = 2
+
+def cleanup(*_):
+    try:
+        if os.path.exists(pid_file):
+            with open(pid_file, "r", encoding="utf-8") as f:
+                if f.read().strip() == str(os.getpid()):
+                    os.remove(pid_file)
+    except OSError:
+        pass
+    sys.exit(0)
+
+signal.signal(signal.SIGINT, cleanup)
+signal.signal(signal.SIGTERM, cleanup)
+signal.signal(signal.SIGHUP, cleanup)
+
+with open(pid_file, "w", encoding="utf-8") as f:
+    f.write(f"{os.getpid()}\n")
+
+runtime_dir = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+wayland_display = os.environ.get("WAYLAND_DISPLAY", "wayland-1")
+sock_path = wayland_display if os.path.isabs(wayland_display) else os.path.join(runtime_dir, wayland_display)
+
+sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+sock.connect(sock_path)
+
+def wl_msg(obj_id, opcode, payload=b""):
+    return struct.pack("<IHH", obj_id, opcode, 8 + len(payload)) + payload
+
+def wl_str(text):
+    raw = text.encode("utf-8") + b"\0"
+    return struct.pack("<I", len(raw)) + raw + b"\0" * ((-len(raw)) % 4)
+
+def read_str(body):
+    slen = struct.unpack("<I", body[:4])[0]
+    return body[4:4 + max(0, slen - 1)].decode("utf-8", "replace")
+
+def read_uint_array(body):
+    alen = struct.unpack("<I", body[:4])[0]
+    count = alen // 4
+    return list(struct.unpack("<" + "I" * count, body[4:4 + count * 4]))
+
+def is_telegram_focused(toplevels):
+    return any(
+        ACTIVATED in win["state"]
+        and (win["app_id"].lower() in TELEGRAM_APP_IDS or "telegram" in win["app_id"].lower())
+        for win in toplevels.values()
+    )
+
+def apply_focus_state(focused):
+    subprocess.run([script_path, "enable" if focused else "disable"], check=False)
+
+mgr_id = 4
+sync_registry_id = 3
+sync_toplevels_id = 5
+toplevels = {}
+buf = b""
+prev_focused = None
+initial_synced = False
+
+# wl_display(1).get_registry(2) + wl_display(1).sync(3)
+sock.sendall(
+    wl_msg(1, 1, struct.pack("<I", 2))
+    + wl_msg(1, 0, struct.pack("<I", sync_registry_id))
+)
+
+try:
+    while True:
+        chunk = sock.recv(4096)
+        if not chunk:
+            break
+        buf += chunk
+        while len(buf) >= 8:
+            obj_id, op_sz = struct.unpack("<II", buf[:8])
+            opcode = op_sz & 0xFFFF
+            size = op_sz >> 16
+            if size < 8 or len(buf) < size:
+                break
+            body = buf[8:size]
+            buf = buf[size:]
+
+            if obj_id == 2 and opcode == 0:
+                name, slen = struct.unpack("<II", body[:8])
+                iface = body[8:8 + max(0, slen - 1)].decode("utf-8", "replace")
+                ver = struct.unpack("<I", body[-4:])[0]
+                if iface == "zwlr_foreign_toplevel_manager_v1":
+                    sock.sendall(
+                        wl_msg(
+                            2,
+                            0,
+                            struct.pack("<I", name)
+                            + wl_str(iface)
+                            + struct.pack("<II", min(ver, 3), mgr_id),
+                        )
+                    )
+            elif obj_id == sync_registry_id and opcode == 0:
+                sock.sendall(wl_msg(1, 0, struct.pack("<I", sync_toplevels_id)))
+            elif obj_id == sync_toplevels_id and opcode == 0:
+                initial_synced = True
+                prev_focused = is_telegram_focused(toplevels)
+                apply_focus_state(prev_focused)
+            elif obj_id == mgr_id and opcode == 0:
+                tid = struct.unpack("<I", body[:4])[0]
+                toplevels[tid] = {"app_id": "", "state": []}
+            elif obj_id == mgr_id and opcode == 1:
+                cleanup()
+            elif obj_id in toplevels:
+                if opcode == 1:
+                    toplevels[obj_id]["app_id"] = read_str(body)
+                elif opcode == 4:
+                    toplevels[obj_id]["state"] = read_uint_array(body)
+                elif opcode in (5, 6):
+                    if opcode == 6:
+                        toplevels.pop(obj_id, None)
+                    if initial_synced:
+                        cur_focused = is_telegram_focused(toplevels)
+                        if cur_focused != prev_focused:
+                            apply_focus_state(cur_focused)
+                            prev_focused = cur_focused
+finally:
+    cleanup()
+EOF
+}
+
+case "${1:-toggle}" in
+  toggle)
+    toggle_touchpad
+    ;;
+  enable)
+    set_touchpad_events enabled
+    ;;
+  disable)
+    set_touchpad_events disabled
+    ;;
+  watch)
+    watch_telegram
+    ;;
+  *)
+    printf 'Usage: %s [toggle|enable|disable|watch]\n' "$0" >&2
+    exit 1
+    ;;
+esac
