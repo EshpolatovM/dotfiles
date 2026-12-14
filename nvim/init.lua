@@ -56,6 +56,9 @@ require("lazy").setup({
   spec = {
     { import = "plugins" },
   },
+  rocks = {
+    enabled = false,
+  },
   ui = {
     border = "rounded",
   },

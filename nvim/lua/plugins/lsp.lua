@@ -14,9 +14,30 @@ return {
       local mason_servers = (opts and opts.servers) or { "clangd" }
       local system_servers = (opts and opts.system_servers) or {}
 
-      require("mason").setup()
+      -- Skip Mason installation for servers already provided by the system (e.g. NixOS)
+      local server_bins = {
+        clangd = "clangd",
+        lua_ls = "lua-language-server",
+        marksman = "marksman",
+        sqls = "sqls",
+        ts_ls = "typescript-language-server",
+        tailwindcss = "tailwindcss-language-server",
+        html = "vscode-html-language-server",
+        cssls = "vscode-css-language-server",
+      }
+      local ensure_installed = {}
+      for _, server in ipairs(mason_servers) do
+        local bin = server_bins[server] or server
+        if vim.fn.executable(bin) ~= 1 then
+          table.insert(ensure_installed, server)
+        end
+      end
+
+      require("mason").setup({
+        PATH = "append",
+      })
       require("mason-lspconfig").setup({
-        ensure_installed = mason_servers,
+        ensure_installed = ensure_installed,
         automatic_enable = true,
       })
 
@@ -117,18 +138,22 @@ return {
             end
             vim.bo[ev.buf].omnifunc = ""
             vim.bo[ev.buf].completefunc = ""
-            vim.bo[ev.buf].autocomplete = false
+            if vim.fn.exists("+autocomplete") == 1 then
+              vim.bo[ev.buf].autocomplete = false
+            end
           else
-            -- Enable built-in Neovim 0.12 LSP autocompletion for non-C/C++ buffers
+            -- Enable built-in Neovim LSP completion for non-C/C++ buffers
             vim.bo[ev.buf].completeopt = "menuone,noselect,popup"
-            vim.bo[ev.buf].autocomplete = true
+            if vim.fn.exists("+autocomplete") == 1 then
+              vim.bo[ev.buf].autocomplete = true
+            end
             if client and client:supports_method("textDocument/completion") then
               vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
             end
           end
 
           -- Enable semantic tokens explicitly when supported
-          if client and (client.server_capabilities.semanticTokensProvider or (client.supports_method and client:supports_method("textDocument/semanticTokens"))) then
+          if client and vim.tbl_get(client.server_capabilities, "semanticTokensProvider", "full") then
             if vim.lsp.semantic_tokens then
               if vim.lsp.semantic_tokens.enable then
                 pcall(vim.lsp.semantic_tokens.enable, true, { bufnr = ev.buf, client_id = client.id })
