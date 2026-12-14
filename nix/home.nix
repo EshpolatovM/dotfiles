@@ -18,6 +18,12 @@ let
     ];
   });
 
+  tgPatched = pkgs.tg.overridePythonAttrs (old: {
+    patches = (old.patches or [ ]) ++ [
+      ../patches/tg-auto-download-open.patch
+    ];
+  });
+
   ohMyZsh = pkgs.runCommand "oh-my-zsh-custom" { } ''
     mkdir -p $out
     cp -r ${pkgs.oh-my-zsh}/share/oh-my-zsh/. $out/
@@ -61,7 +67,7 @@ in
 
     foot wmenu mako
     swayidle swaylock wlopm xwayland
-    river-classic waybar fuzzel
+    river-classic rivercarro waybar fuzzel
     grim slurp swappy wf-recorder wayscriber ffmpeg
     brightnessctl pamixer playerctl pavucontrol
     wlr-randr libnotify wtype
@@ -74,7 +80,7 @@ in
     bash-language-server marksman sqls prettierd
     shellcheck
 
-    tg nix-index
+    tgPatched nix-index
   ];
 
   home.file =
@@ -111,6 +117,7 @@ in
 
       ".local/bin/cliphist".source = "${pkgs.cliphist}/bin/cliphist";
       ".local/bin/wl-kbptr".source = "${wl-kbptr}/bin/wl-kbptr";
+      ".local/bin/tg".source = "${tgPatched}/bin/tg";
 
       ".oh-my-zsh".source = ohMyZsh;
 

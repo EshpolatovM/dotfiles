@@ -1,0 +1,90 @@
+diff -ruN a/tg/controllers.py b/tg/controllers.py
+--- a/tg/controllers.py	2026-12-12 18:18:12.522801015 +0500
++++ b/tg/controllers.py	2026-12-12 18:18:12.546801142 +0500
+@@ -473,6 +473,42 @@
+         chat = self.model.chats.chats[self.model.current_chat]
+         return chat["permissions"]["can_send_basic_messages"]
+ 
++    def _ensure_msg_downloaded(self, msg: MsgProxy) -> Optional[str]:
++        local = msg.local
++        path = local.get("path")
++        if path and local.get("is_downloading_completed") and os.path.isfile(path):
++            return path
++
++        file_id = msg.file_id
++        if not file_id:
++            self.present_info("File can't be downloaded")
++            return None
++
++        self.present_info("Downloading file...")
++        self.model.downloads[file_id] = (msg.chat_id, msg.msg_id)
++        result = self.tg.download_file(file_id=file_id, priority=32, synchronous=True)
++        try:
++            result.wait(timeout=120)
++        except TimeoutError:
++            self.present_error("Download timed out (continuing in background)")
++            return None
++
++        if result.error or not result.update:
++            self.model.downloads.pop(file_id, None)
++            self.present_error("Failed to download file")
++            return None
++
++        new_local = result.update.get("local")
++        if new_local:
++            msg.local = new_local
++        self.model.downloads.pop(file_id, None)
++
++        path = msg.local_path
++        if not path or not os.path.isfile(path):
++            self.present_error("Downloaded file not found")
++            return None
++        return path
++
+     def _open_msg(self, msg: MsgProxy, cmd: Optional[str] = None) -> None:
+         if msg.is_text:
+             with NamedTemporaryFile("w", suffix=".txt") as f:
+@@ -482,9 +518,8 @@
+                     s.open_file(f.name, cmd)
+             return
+ 
+-        path = msg.local_path
++        path = self._ensure_msg_downloaded(msg)
+         if not path:
+-            self.present_info("File should be downloaded first")
+             return
+         chat_id = self.model.chats.id_by_index(self.model.current_chat)
+         if not chat_id:
+@@ -492,6 +527,8 @@
+         self.tg.open_message_content(chat_id, msg.msg_id)
+         with suspend(self.view) as s:
+             s.open_file(path, cmd)
++        self.queue.put(self.render_status)
++        self.render()
+ 
+     @bind(msg_handler, ["!"])
+     def open_msg_with_cmd(self) -> None:
+diff -ruN a/tg/update_handlers.py b/tg/update_handlers.py
+--- a/tg/update_handlers.py	2026-12-12 18:18:12.522801015 +0500
++++ b/tg/update_handlers.py	2026-12-12 18:18:12.546801142 +0500
+@@ -236,7 +236,7 @@
+     proxy.local = local
+     controller.render_msgs()
+     if proxy.is_downloaded:
+-        controller.model.downloads.pop(file_id)
++        controller.model.downloads.pop(file_id, None)
+ 
+ 
+ @update_handler("updateMessageContentOpened")
+diff -ruN a/tg/utils.py b/tg/utils.py
+--- a/tg/utils.py	2026-12-12 18:18:12.522801015 +0500
++++ b/tg/utils.py	2026-12-12 18:18:12.546801142 +0500
+@@ -18,7 +18,7 @@
+ from types import TracebackType
+ from typing import Any, Dict, Optional, Tuple, Type
+ 
+-import mailcap_fix as mailcap
++from mailcap_fix import mailcap
+ 
+ from tg import config
+ 
