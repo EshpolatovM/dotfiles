@@ -1,6 +1,6 @@
 # Keyboard-Only River Workstation — Cheat Sheet
 
-> Open anytime with **`$mod+F1`** (`Super+F1`). (`$mod` = `Super/Win`, `CapsLock` = `Esc`)
+> `$mod` = `Super/Win`, `CapsLock` = `Esc`. The River bindings below follow [river/init](river/init).
 
 ---
 
@@ -9,26 +9,24 @@
 | Key | Action |
 | :--- | :--- |
 | `$mod+Return` | Open Foot terminal |
-| `$mod+d` | App launcher (`fuzzel --show drun`) |
-| `$mod+Shift+d` | Binary launcher (`wmenu-run`) |
-| `$mod+Shift+q` | Kill focused window |
-| `$mod+h / j / k / l` | Focus left / down / up / right (or arrow keys) |
-| `$mod+Shift+h / j / k / l` | Swap window left / down / up / right |
+| `$mod+d` | App launcher (`fuzzel`) |
+| `$mod+q` | Close focused window |
+| `$mod+h / l` | Focus view left / right |
+| `$mod+j / k` | Focus next / previous view |
+| `$mod+Shift+h / j / k / l` | Swap window left / next / previous / right |
 | `$mod+1..9`, `$mod+0` | Focus tag 1..9 / all tags |
-| `$mod+Shift+1..0` | Move window to tag 1..9 / all tags |
+| `$mod+Shift+1..9`, `$mod+Shift+0` | Move window to tag 1..9 / all tags |
 | `$mod+Ctrl+1..9` | Toggle tag 1..9 visibility |
-| `$mod+b` / `$mod+v` | `rivertile` main location left / top (`$mod+e` / `$mod+w` aliases) |
+| `$mod+Shift+Ctrl+1..9` | Toggle tag 1..9 on the focused window |
+| `$mod+Tab` | Back to the previously focused tags |
+| `$mod+w` | `rivercarro` layout: cycle main-left / monocle |
 | `$mod+f` | Fullscreen |
-| `$mod+Shift+space` | Toggle floating |
-| `$mod+space` | Zoom focused window to main |
-| `$mod+a` | Focus next view |
-| `$mod+r` | Resize mode (`hjkl` / arrows, `Esc`/`Enter` to exit) |
-| `$mod+m` | Move floating window mode (`hjkl`, `Esc`/`Enter` to exit) |
-| `$mod+Shift+minus` | Send window to scratchpad tag |
-| `$mod+minus` | Toggle scratchpad tag |
-| `$mod+grave` | Toggle dedicated scratchpad terminal |
-| `$mod+Shift+c` | Reload River config (`~/.config/river/init`) |
+| `$mod+space` | Toggle floating |
+| `$mod` + left / right / middle mouse button | Move / resize / toggle floating |
+| `$mod+Shift+r` | Reload River config (`~/.config/river/init`) |
 | `$mod+Shift+e` | Exit River |
+
+Without `rivercarro` the config falls back to `rivertile`, and `$mod+w` toggles fullscreen.
 
 ---
 
@@ -38,6 +36,8 @@
 | :--- | :--- |
 | `$mod+g` | `wl-kbptr` (`tile` -> `bisect`, patched build) |
 | `$mod+Shift+t` | Toggle touchpad (`enabled` / `disabled`) |
+
+The touchpad is off by default: `touchpad-toggle-river watch` (started from `river/init`) enables it only while a Telegram Desktop window is focused.
 
 ### Inside `wl-kbptr` (`bisect` mode):
 - `a / s / d / f` and `j / k / l / ;`: Narrow down sub-area
@@ -51,24 +51,11 @@
 
 | Key | Action |
 | :--- | :--- |
-| `$mod+y` | Clipboard history picker (`cliphist` + `fuzzel`) |
-| `$mod+Shift+y` | Delete item from clipboard history |
-| `$mod+n` | Dismiss last notification (`makoctl dismiss`) |
-| `$mod+Shift+n` | Dismiss all notifications (`makoctl dismiss --all`) |
-| `$mod+Ctrl+n` | Restore last dismissed notification (`makoctl restore`) |
-| `$mod+p` | Screenshot focused window -> file + clipboard |
-| `$mod+Shift+p` | Screenshot focused monitor -> file + clipboard |
-| `$mod+Ctrl+p` | Screenshot full screen -> file + clipboard |
-| `$mod+Mod1+p` | Screenshot focused window -> open in `swappy` |
-| `Print` | Toggle `wayscriber` annotation overlay |
-| `Mod1+Print` | Quick full screenshot to `~/Pictures` |
-| `$mod+Shift+v` / `$mod+Shift+x` | Start / Stop screen recording (`wf-record`) |
-| `$mod+F1` | Open this cheat sheet |
-| `$mod+F2` | Wi-Fi TUI (`nmtui`) |
-| `$mod+F3` | Bluetooth TUI (`bluetui` / `bluetoothctl`) |
-| `$mod+F4` | Audio control TUI (`audio-control` via `wpctl`) |
-| `$mod+Ctrl+l` | Lock screen immediately (`swaylock`) |
-| `$mod+x` | Power menu (Lock / Suspend / Logout / Reboot / Shutdown) |
+| `$mod+v` | Clipboard history picker (`cliphist` + `fuzzel`) |
+| `$mod+n` | Dismiss all notifications (`makoctl dismiss --all`) |
+| `Print` | Screenshot full screen -> clipboard |
+| `$mod+Shift+s` | Screenshot selected region (`slurp`) -> clipboard |
+| `$mod+Shift+x` | Lock screen (`swaylock`) |
 | `XF86AudioMute/Raise/Lower` | Volume mute / +5% / -5% |
 | `XF86AudioPlay/Next/Prev` | Media playback (`playerctl`) |
 | `XF86MonBrightnessUp/Down` | Brightness +5% / -5% |
